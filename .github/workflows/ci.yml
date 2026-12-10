@@ -1,0 +1,206 @@
+# Path-filtered CI. Each job runs commands that already exist in that package.
+#
+# backend: npm run lint, npm test, npm run build, and npm run test:e2e against a throwaway PostGIS
+#   service. Node 24 because Jest 30 cannot load Nest 12 ESM on Node 22.
+# admin: npm run lint, npm run build. There is no test script yet.
+# mobile: flutter analyze, flutter test (Flutter 3.50.2, Dart 3.14).
+# db: db/migrate.mjs against a throwaway PostGIS service, twice, plus its self-test.
+#
+# A change to this workflow runs every package job. Otherwise a job runs only when its package path changes.
+
+name: CI
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    name: path filter
+    runs-on: ubuntu-latest
+    outputs:
+      backend: ${{ steps.filter.outputs.backend }}
+      admin: ${{ steps.filter.outputs.admin }}
+      mobile: ${{ steps.filter.outputs.mobile }}
+      deploy: ${{ steps.filter.outputs.deploy }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: filter
+        run: |
+          set -euo pipefail
+          base="${{ github.event.pull_request.base.sha }}"
+          files="$(git diff --name-only "$base" HEAD)"
+          echo "Changed files:"
+          echo "$files"
+          if echo "$files" | grep -Eq '^\.github/workflows/ci\.yml$'; then
+            echo "Workflow changed; running every package job."
+            for k in backend admin mobile deploy; do echo "$k=true" >> "$GITHUB_OUTPUT"; done
+          else
+            mark() {
+              if echo "$files" | grep -Eq "$2"; then
+                echo "$1=true" >> "$GITHUB_OUTPUT"
+              else
+                echo "$1=false" >> "$GITHUB_OUTPUT"
+              fi
+            }
+            mark backend '^(backend/|db/|docker-compose\.yml$)'
+            mark admin '^admin/'
+            mark mobile '^mobile/'
+            mark deploy '^(deploy/|docker-compose\.yml$)'
+          fi
+
+  backend:
+    name: backend / lint, test, build
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
+  backend-e2e:
+    name: backend / e2e
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_USER: safer
+          POSTGRES_PASSWORD: safer
+          POSTGRES_DB: safer
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U safer -d safer"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      DATABASE_URL: postgres://safer:safer@localhost:5432/safer
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - run: npm run test:e2e
+
+  migrate:
+    name: db / migrate
+    needs: changes
+    if: needs.changes.outputs.backend == 'true' || needs.changes.outputs.deploy == 'true'
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_USER: safer
+          POSTGRES_PASSWORD: safer
+          POSTGRES_DB: safer
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U safer -d safer"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      DATABASE_URL: postgres://safer:safer@localhost:5432/safer
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - name: Apply the baseline, then confirm a second run is a no-op
+        run: |
+          node ../db/migrate.mjs
+          node ../db/migrate.mjs
+          node ../db/migrate.mjs --self-test
+
+  admin:
+    name: admin / lint, build
+    needs: changes
+    if: needs.changes.outputs.admin == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: admin
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: admin/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+
+  mobile:
+    name: mobile / analyze, test
+    needs: changes
+    if: needs.changes.outputs.mobile == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.50.2'
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+
+  backend-image:
+    name: backend / image
+    needs: changes
+    if: needs.changes.outputs.backend == 'true' || needs.changes.outputs.deploy == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f backend/Dockerfile -t safer-backend .
+
+  admin-image:
+    name: admin / image
+    needs: changes
+    if: needs.changes.outputs.admin == 'true' || needs.changes.outputs.deploy == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f admin/Dockerfile --build-arg NEXT_PUBLIC_API_URL=http://localhost:4000 -t safer-admin admin

@@ -1,0 +1,49 @@
+# Development services: Postgres 16 + PostGIS, Mailpit and MinIO (S3-compatible, for evidence files).
+# The production stack is deploy/docker-compose.yml.
+# Every port is published on 127.0.0.1 only, so another device on the network cannot reach them.
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    container_name: safer-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-safer}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-safer}
+      POSTGRES_DB: ${POSTGRES_DB:-safer}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Catches every email the backend sends in development. Inbox: http://localhost:8025 · SMTP: localhost:1025
+  mailpit:
+    image: axllent/mailpit:v1.21.8
+    container_name: safer-mail
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+
+  # Evidence files. API: http://localhost:9000 · console: http://localhost:9001
+  minio:
+    image: minio/minio:RELEASE.2024-10-13T13-34-11Z
+    container_name: safer-minio
+    restart: unless-stopped
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-safer}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-safer-dev-only}
+    ports:
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
+    volumes:
+      - minio-data:/data
+
+volumes:
+  db-data:
+  minio-data:

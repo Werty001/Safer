@@ -1,0 +1,14 @@
+# HTTP only, for a laptop. http://api.localhost:8080 and http://admin.localhost:8080
+:80 {
+	@api host api.localhost
+	handle @api {
+		reverse_proxy backend:4000
+	}
+	@admin host admin.localhost
+	handle @admin {
+		reverse_proxy admin:3000
+	}
+	handle {
+		respond "Safer" 200
+	}
+}

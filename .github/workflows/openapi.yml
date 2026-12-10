@@ -1,0 +1,27 @@
+# Fails when a Nest controller route is not listed in api/openapi.yaml.
+# Kept separate from ci.yml so path-filtered package jobs stay as they are.
+# Extra paths in the spec are allowed. *.spec.ts fixtures are not routes.
+
+name: OpenAPI
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: openapi-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  routes:
+    name: openapi / routes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Fail when a controller route is missing from the spec
+        run: node api/check-routes.mjs --self-test

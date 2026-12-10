@@ -1,0 +1,131 @@
+# Secret scan (GRD-05).
+#
+# This workflow is separate from ci.yml. It fails when a pull request adds a
+# secret, and it runs again on every push to main so a secret that lands on
+# main is caught even when no pull request follows. It runs the MIT-licensed
+# gitleaks binary. It does not use gitleaks/gitleaks-action, which requires a
+# GITLEAKS_LICENSE secret for organization repositories. No repo secret is
+# read here.
+#
+# Two scans:
+# 1. Commits in the pull request (base..head), or the commits just pushed to
+#    main. A secret introduced in that range fails the check.
+# 2. The files in the checkout, so a secret sitting in the tree also fails
+#    the check if the commit range cannot see it.
+# Findings are redacted in the log.
+
+name: gitleaks
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gitleaks-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GITLEAKS_VERSION: "8.30.1"
+  GITLEAKS_SHA256: "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+
+jobs:
+  gitleaks:
+    name: gitleaks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install gitleaks
+        run: |
+          set -euo pipefail
+          archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          url="https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${archive}"
+          curl -fsSL "$url" -o "${RUNNER_TEMP}/${archive}"
+          echo "${GITLEAKS_SHA256}  ${RUNNER_TEMP}/${archive}" | sha256sum -c -
+          tar -xzf "${RUNNER_TEMP}/${archive}" -C "${RUNNER_TEMP}" gitleaks
+          mkdir -p "${RUNNER_TEMP}/bin"
+          install -m 0755 "${RUNNER_TEMP}/gitleaks" "${RUNNER_TEMP}/bin/gitleaks"
+          echo "${RUNNER_TEMP}/bin" >> "$GITHUB_PATH"
+          "${RUNNER_TEMP}/bin/gitleaks" version
+
+      - name: Scan for secrets
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BEFORE_SHA: ${{ github.event.before }}
+          PUSH_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          test -f .gitleaks.toml
+
+          # 0: range is clean. 1: a secret was found, or the pull request SHAs
+          # are unusable. 2: a push has no comparable previous commit.
+          scan_range() {
+            local base="$1" head="$2"
+            if ! [[ "$base" =~ ^[0-9a-f]{40}$ && "$head" =~ ^[0-9a-f]{40}$ ]]; then
+              echo "Expected full commit SHAs."
+              return 1
+            fi
+            if [ "$base" = "0000000000000000000000000000000000000000" ]; then
+              echo "No previous commit to compare."
+              return 2
+            fi
+            if ! git cat-file -e "${base}^{commit}" 2>/dev/null || ! git cat-file -e "${head}^{commit}" 2>/dev/null; then
+              echo "Commit range is not in this clone."
+              return 2
+            fi
+            echo "Scanning commits ${base}..${head}"
+            gitleaks detect \
+              --source . \
+              --config .gitleaks.toml \
+              --log-opts="${base}..${head}" \
+              --redact \
+              --verbose \
+              --exit-code 1
+          }
+
+          scan_tree() {
+            echo "Scanning files in the checkout"
+            gitleaks detect \
+              --source . \
+              --config .gitleaks.toml \
+              --no-git \
+              --redact \
+              --verbose \
+              --exit-code 1
+          }
+
+          scan_history() {
+            echo "Scanning full history."
+            gitleaks detect \
+              --source . \
+              --config .gitleaks.toml \
+              --redact \
+              --verbose \
+              --exit-code 1
+          }
+
+          status=0
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            scan_range "$BASE_SHA" "$HEAD_SHA" || status=$?
+            if [ "$status" -ne 0 ]; then
+              exit "$status"
+            fi
+          else
+            scan_range "$BEFORE_SHA" "$PUSH_SHA" || status=$?
+            if [ "$status" -eq 2 ]; then
+              scan_history
+            elif [ "$status" -ne 0 ]; then
+              exit "$status"
+            fi
+          fi
+          scan_tree
