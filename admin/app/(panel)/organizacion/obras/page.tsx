@@ -10,7 +10,7 @@ import PageHeader from '@/components/PageHeader';
 import Select from '@/components/Select';
 import { formatDate } from '@/lib/format';
 import { FIELD_WORK_STATUSES, type FieldWork, type GeoPoint, type Site, isOverdue, orgApi, todayAr } from '@/lib/org';
-import { useOrg } from '../../OrgShell';
+import { useOrg } from '../../PanelShell';
 
 const GeoMap = dynamic(() => import('@/components/GeoMap'), { ssr: false });
 

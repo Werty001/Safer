@@ -18,11 +18,13 @@
   },
   "signIn": {
     "title": "Iniciar sesión",
-    "placeholderNotice": "El acceso se habilita con el ticket de autenticación. Esta pantalla es un marcador de posición.",
     "email": "Correo electrónico",
     "emailPlaceholder": "nombre@empresa.com",
     "password": "Contraseña",
-    "submit": "Ingresar"
+    "submit": "Ingresar",
+    "forgot": "Olvidé mi contraseña",
+    "code": "Código de verificación",
+    "codeHelp": "Seis dígitos de tu aplicación de autenticación, o un código de recuperación (abcde-fghij)."
   },
   "stepUp": {
     "title": "Confirmá con tu segundo factor",
@@ -45,11 +47,7 @@
     "navSites": "Establecimientos",
     "navFieldWorks": "Obras",
     "company": "Empresa",
-    "noCompanies": "Todavía no hay empresas en esta cuenta.",
-    "devAccessTitle": "Acceso de desarrollo",
-    "devAccessHelp": "El inicio de sesión llega con el ticket de autenticación. Mientras tanto, ingresá el identificador de la cuenta (solo desarrollo, la API debe correr con AUTH_STUB=true).",
-    "tenantId": "Identificador de la cuenta",
-    "continue": "Continuar"
+    "noCompanies": "Todavía no hay empresas en esta cuenta."
   },
   "sites": {
     "title": "Establecimientos",
@@ -113,5 +111,96 @@
     "clearPoint": "Quitar ubicación",
     "empty": "Todavía no hay obras.",
     "mapLabel": "Mapa de obras"
+  },
+  "forgot": {
+    "title": "Recuperar la contraseña",
+    "help": "Ingresá tu correo y te enviamos un enlace para elegir una contraseña nueva.",
+    "email": "Correo electrónico",
+    "submit": "Enviar enlace",
+    "sent": "Si el correo tiene una cuenta, te enviamos un enlace para elegir una contraseña nueva. Vence en 60 minutos.",
+    "back": "Volver a iniciar sesión"
+  },
+  "setPassword": {
+    "title": "Elegí tu contraseña",
+    "password": "Contraseña nueva",
+    "rules": "Entre 10 y 72 caracteres.",
+    "repeat": "Repetí la contraseña",
+    "mismatch": "Las contraseñas no coinciden.",
+    "submit": "Guardar contraseña",
+    "done": "Listo, ya podés iniciar sesión con tu contraseña nueva.",
+    "goToSignIn": "Ir a iniciar sesión",
+    "missingToken": "Falta el enlace. Abrí el enlace del correo completo o pedí uno nuevo.",
+    "requestNew": "Pedir un enlace nuevo"
+  },
+  "shell": {
+    "appName": "Safer",
+    "navSites": "Establecimientos",
+    "navFieldWorks": "Obras",
+    "navUsers": "Usuarios",
+    "navRoles": "Roles",
+    "navSecurity": "Seguridad",
+    "company": "Empresa",
+    "signOut": "Cerrar sesión",
+    "noCompanies": "Todavía no tenés acceso a ninguna empresa. Pedile a un administrador que te invite.",
+    "twoFactorRequiredTitle": "Tu rol exige verificación en dos pasos",
+    "twoFactorRequiredText": "Activala para seguir usando Safer.",
+    "twoFactorRequiredAction": "Configurar ahora"
+  },
+  "security": {
+    "title": "Seguridad",
+    "description": "Verificación en dos pasos con una aplicación de autenticación.",
+    "status": "Verificación en dos pasos:",
+    "on": "Activada",
+    "off": "Desactivada",
+    "requiredForRole": "obligatoria para tu rol",
+    "start": "Configurar verificación en dos pasos",
+    "scan": "Escaneá este código con tu aplicación de autenticación (Google Authenticator, Microsoft Authenticator, Aegis u otra).",
+    "qrAlt": "Código QR para la aplicación de autenticación",
+    "manual": "¿No podés escanear? Ingresá esta clave a mano:",
+    "code": "Código de 6 dígitos",
+    "codeHelp": "El que muestra la aplicación ahora.",
+    "enable": "Activar",
+    "recoveryTitle": "Guardá tus códigos de recuperación",
+    "recoveryHelp": "Cada código sirve una sola vez si perdés el teléfono. No los vamos a mostrar de nuevo.",
+    "disable": "Desactivar",
+    "password": "Contraseña",
+    "confirmDisable": "Confirmar y desactivar"
+  },
+  "users": {
+    "title": "Usuarios",
+    "description": "Personas con acceso a esta empresa y su rol.",
+    "invite": "Invitar usuario",
+    "send": "Enviar invitación",
+    "email": "Correo electrónico",
+    "name": "Nombre",
+    "role": "Rol",
+    "status": "Estado",
+    "twoFactor": "Dos pasos",
+    "lastLogin": "Último ingreso",
+    "never": "Nunca",
+    "yes": "Sí",
+    "no": "No",
+    "statuses": {
+      "active": "Activo",
+      "invited": "Invitado",
+      "disabled": "Deshabilitado"
+    },
+    "invited": "Enviamos la invitación a {email}. El enlace vale 72 horas.",
+    "added": "{email} ya tenía cuenta: se sumó a esta empresa."
+  },
+  "roles": {
+    "title": "Roles",
+    "description": "Qué puede hacer cada rol. Los roles del sistema no se editan; creá roles propios combinando permisos.",
+    "new": "Nuevo rol",
+    "name": "Nombre",
+    "system": "Sistema",
+    "permissionCount": "{count, plural, one {# permiso} other {# permisos}}",
+    "view": "Ver",
+    "edit": "Editar",
+    "delete": "Eliminar",
+    "confirmDelete": "¿Eliminar el rol {name}?",
+    "readOnly": "Los roles del sistema no se pueden modificar.",
+    "save": "Guardar rol",
+    "close": "Cerrar"
   }
 }

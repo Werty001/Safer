@@ -14,7 +14,7 @@ Safer serves companies with their own HSE team and HSE consultancies that manage
 4. **Defence in depth.** Queries also filter by `company_id` explicitly, and the service verifies that the acting company (`X-Company-Id`) belongs to the caller's tenant before it runs anything. A resource of another company answers **404, not 403**, so its existence is not revealed. A malformed id is also 404.
 5. **No deletes.** `safer_app` has no `DELETE` privilege on these tables. Removal is `archived_at` (soft delete), so HSE records stay provable.
 6. **Areas carry `company_id`** (denormalised from the site) so their policy does not need a join.
-7. **Authentication stub.** Until SF-003 merges, `AuthStubGuard` reads `X-Tenant-Id` and `X-Company-Id` from headers and grants every permission. It works only with `AUTH_STUB=true` and the process refuses to start with it in production. SF-003 replaces it; controllers keep `@RequirePermission(...)`.
+7. **Authentication.** Delivered by SF-003 (see [ADR 0003](0003-authentication.md)): the temporary header-based stub is gone, controllers keep `@RequirePermission(...)`, and `AuthGuard` derives the tenant and company from the session and the membership.
 
 ## Consequences
 

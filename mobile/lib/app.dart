@@ -1,21 +1,34 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'core/router.dart';
 import 'core/theme.dart';
+import 'data/session_controller.dart';
 import 'l10n/app_localizations.dart';
 
-class SaferApp extends StatefulWidget {
+class SaferApp extends ConsumerStatefulWidget {
   const SaferApp({super.key});
 
   @override
-  State<SaferApp> createState() => _SaferAppState();
+  ConsumerState<SaferApp> createState() => _SaferAppState();
 }
 
-class _SaferAppState extends State<SaferApp> {
-  final _router = buildRouter();
+class _SaferAppState extends ConsumerState<SaferApp> {
+  final _refresh = ValueNotifier<int>(0);
+  late final GoRouter _router = buildRouter(() => ref.read(sessionProvider), _refresh);
+
+  @override
+  void dispose() {
+    _refresh.dispose();
+    _router.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
+    // The router asks again where to go whenever the session changes.
+    ref.listen(sessionProvider, (_, _) => _refresh.value++);
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       routerConfig: _router,

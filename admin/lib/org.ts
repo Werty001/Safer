@@ -34,27 +34,7 @@ export type FieldWork = {
   status: FieldWorkStatus;
 };
 
-const TENANT_KEY = 'safer.stub.tenant';
-const COMPANY_KEY = 'safer.stub.company';
-
-/**
- * STUB until SF-003 (sign-in): the tenant comes from NEXT_PUBLIC_STUB_TENANT_ID or the browser, and the acting
- * company is the one picked in the header. The API only honours these headers when it runs with AUTH_STUB=true.
- */
-export function stubHeaders(): Record<string, string> {
-  if (typeof window === 'undefined') return {};
-  const tenant = process.env.NEXT_PUBLIC_STUB_TENANT_ID ?? window.localStorage.getItem(TENANT_KEY) ?? '';
-  const company = window.localStorage.getItem(COMPANY_KEY) ?? '';
-  return { ...(tenant ? { 'X-Tenant-Id': tenant } : {}), ...(company ? { 'X-Company-Id': company } : {}) };
-}
-export const stubStore = {
-  getTenant: () => (typeof window === 'undefined' ? '' : (process.env.NEXT_PUBLIC_STUB_TENANT_ID ?? window.localStorage.getItem(TENANT_KEY) ?? '')),
-  setTenant: (v: string) => window.localStorage.setItem(TENANT_KEY, v),
-  getCompany: () => (typeof window === 'undefined' ? '' : (window.localStorage.getItem(COMPANY_KEY) ?? '')),
-  setCompany: (v: string) => window.localStorage.setItem(COMPANY_KEY, v),
-};
-
-const call = <T>(path: string, method = 'GET', body?: unknown) => api<T>(path, { method, body, headers: stubHeaders() });
+const call = <T>(path: string, method = 'GET', body?: unknown) => api<T>(path, { method, body });
 
 const qs = (params: Record<string, string | boolean | undefined>) => {
   const q = new URLSearchParams();

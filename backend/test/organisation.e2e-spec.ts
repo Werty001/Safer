@@ -1,4 +1,5 @@
 import type { INestApplication } from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
 import { Test } from '@nestjs/testing';
 import { Client } from 'pg';
 import request from 'supertest';
@@ -11,11 +12,14 @@ describe('organisation (e2e)', () => {
 
   const ids = {} as Record<'tenantA' | 'tenantB' | 'tenantC' | 'companyA' | 'companyB' | 'companyC1' | 'companyC2' | 'siteB' | 'fieldWorkB', string>;
 
+  // One person per tenant who administers it (a tenant administrator reaches every company of the tenant), and one platform administrator.
+  const tokens = {} as Record<string, string>;
   const as = (tenant: string, company?: string) => {
-    const headers: Record<string, string> = { 'X-Tenant-Id': tenant };
+    const headers: Record<string, string> = { Authorization: `Bearer ${tokens[tenant]}`, 'X-Tenant-Id': tenant };
     if (company) headers['X-Company-Id'] = company;
     return headers;
   };
+  const asPlatform = (tenant: string) => ({ Authorization: `Bearer ${tokens.platform}`, 'X-Tenant-Id': tenant });
   const http = () => request(app.getHttpServer());
   const point = (lng: number, lat: number) => ({ type: 'Point', coordinates: [lng, lat] });
   const square = (lng: number, lat: number, d = 0.01) => ({
@@ -52,6 +56,15 @@ describe('organisation (e2e)', () => {
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
     app = moduleRef.createNestApplication();
     await app.init();
+
+    const jwt = app.get(JwtService);
+    for (const tenant of [ids.tenantA, ids.tenantB, ids.tenantC]) {
+      const user = (await admin.query("INSERT INTO users (email, display_name, status) VALUES ($1, 'Admin', 'active') RETURNING id", [`admin-${tenant}@example.org`])).rows[0].id;
+      await admin.query('INSERT INTO tenant_admins (user_id, tenant_id) VALUES ($1, $2)', [user, tenant]);
+      tokens[tenant] = jwt.sign({ sub: user });
+    }
+    const platform = (await admin.query("INSERT INTO users (email, display_name, status, platform_admin, totp_enabled_at) VALUES ('platform@example.org', 'Plataforma', 'active', true, now()) RETURNING id")).rows[0].id;
+    tokens.platform = jwt.sign({ sub: platform });
   });
 
   afterAll(async () => {
@@ -166,7 +179,7 @@ describe('organisation (e2e)', () => {
       expect(created.body).toMatchObject({ legal_name: 'Cliente C3', country: 'AR', tenant_id: ids.tenantC });
       const dup = await http().post('/v1/companies').set(as(ids.tenantC)).send({ legal_name: 'Repetida', tax_id: '30-00000005-5' }).expect(409);
       expect(dup.body.code).toBe('COMPANY_TAX_ID_DUPLICATE');
-      const admin2 = await http().post('/v1/companies').set({ ...as(ids.tenantB), 'X-Platform-Admin': 'true' }).send({ legal_name: 'Segunda B', tax_id: '30-00000006-6' }).expect(409);
+      const admin2 = await http().post('/v1/companies').set(asPlatform(ids.tenantB)).send({ legal_name: 'Segunda B', tax_id: '30-00000006-6' }).expect(409);
       expect(admin2.body.code).toBe('TENANT_SINGLE_COMPANY');
     });
 
