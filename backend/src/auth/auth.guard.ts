@@ -50,13 +50,13 @@ export class AuthGuard implements CanActivate {
       if (!UUID.test(companyId)) throw new AppError('NOT_FOUND', 404);
       access = await accessIn(this.db, user, companyId);
       if (!access) throw new AppError('NOT_FOUND', 404);
-      ctx = { userId: user.id, tenantId: access.tenantId, companyId, permissions: new Set(access.permissions), platformAdmin: user.platform_admin };
+      ctx = { userId: user.id, tenantId: access.tenantId, companyId, permissions: new Set(access.permissions), platformAdmin: user.platform_admin, tenantWide: access.source !== 'membership' };
     } else {
       const requested = req.headers['x-tenant-id'] === undefined ? null : String(req.headers['x-tenant-id']);
       if (requested !== null && !UUID.test(requested)) throw new AppError('NOT_FOUND', 404);
       const tenantId = await tenantFor(this.db, user, requested);
       if (!tenantId) throw new AppError('COMPANY_REQUIRED', 400);
-      ctx = { userId: user.id, tenantId, companyId: null, permissions: new Set(ALL_PERMISSIONS), platformAdmin: user.platform_admin };
+      ctx = { userId: user.id, tenantId, companyId: null, permissions: new Set(ALL_PERMISSIONS), platformAdmin: user.platform_admin, tenantWide: true };
     }
     if (twoFactorMissing(user, access)) throw new AppError('TWO_FACTOR_SETUP_REQUIRED', 403);
     if (!ctx.permissions.has(required)) throw new AppError('FORBIDDEN', 403);

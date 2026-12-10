@@ -11,6 +11,8 @@ export type RequestContext = {
   companyId: string | null;
   permissions: ReadonlySet<string>;
   platformAdmin: boolean;
+  /** Tenant or platform administrator: may see every company of the tenant. Everyone else sees only their acting company. */
+  tenantWide: boolean;
 };
 
 /** The signed-in person, on every route that is not public. */

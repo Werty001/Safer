@@ -210,6 +210,16 @@ describe('identity (e2e)', () => {
       await http().post(`/v1/companies/${ids.company}/sites`).set(bearer(t, ids.company)).send({ name: 'No' }).expect(403);
     });
 
+    it('shows a member of a consultancy only their own company, never the consultancy\u2019s other clients', async () => {
+      const t = await tokenFor('jefe@example.org');
+      const list = await http().get('/v1/companies').set(bearer(t, ids.company)).expect(200);
+      expect(list.body.map((c: any) => c.id)).toEqual([ids.company]);
+      await http().get(`/v1/companies/${ids.companyTwo}`).set(bearer(t, ids.company)).expect(404);
+      await http().patch(`/v1/companies/${ids.companyTwo}`).set(bearer(t, ids.company)).send({ legal_name: 'Cambiada' }).expect(404);
+      await http().patch(`/v1/companies/${ids.company}`).set(bearer(t, ids.company)).send({ legal_name: 'Empresa Uno SA' }).expect(200);
+      await http().post('/v1/companies').set(bearer(t, ids.company)).send({ legal_name: 'Nueva', tax_id: '30-44444444-4' }).expect(403);
+    });
+
     it('lets a tenant administrator act in every company of the tenant and nowhere else', async () => {
       const id = await seedUser('consultor@example.org');
       await admin.query('INSERT INTO tenant_admins (user_id, tenant_id) VALUES ($1, $2)', [id, ids.tenant]);
