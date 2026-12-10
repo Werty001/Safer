@@ -1,20 +1,37 @@
 import { createParamDecorator, ExecutionContext } from '@nestjs/common';
 
 /**
- * Who is calling and for which company. The guard fills it: SF-003 derives it from the session and the
- * membership; until that merges, `AuthStubGuard` reads it from headers (development and tests only).
+ * Who is calling and for which company. `AuthGuard` fills it from the session and the membership (SF-003) on every
+ * route that declares `@RequirePermission`.
  */
 export type RequestContext = {
-  userId: string | null;
+  userId: string;
   tenantId: string;
-  /** The company the request acts for (X-Company-Id). Null on tenant-level routes. */
+  /** The company the request acts for (X-Company-Id). Null on tenant-level routes (tenant administrators only). */
   companyId: string | null;
   permissions: ReadonlySet<string>;
   platformAdmin: boolean;
 };
 
+/** The signed-in person, on every route that is not public. */
+export type AuthUser = {
+  id: string;
+  email: string;
+  display_name: string;
+  platform_admin: boolean;
+  totp_enabled_at: Date | null;
+  /** CSRF claim of a browser session; null for apps. */
+  csrf: string | null;
+  iat: number | null;
+};
+
 export const REQUEST_CONTEXT_KEY = 'saferContext';
+export const REQUEST_USER_KEY = 'saferUser';
 
 export const Ctx = createParamDecorator((_data: unknown, host: ExecutionContext): RequestContext => {
   return host.switchToHttp().getRequest()[REQUEST_CONTEXT_KEY];
+});
+
+export const CurrentUser = createParamDecorator((_data: unknown, host: ExecutionContext): AuthUser => {
+  return host.switchToHttp().getRequest()[REQUEST_USER_KEY];
 });

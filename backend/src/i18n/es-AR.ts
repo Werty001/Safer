@@ -26,6 +26,21 @@ export const ERRORS = {
   // Identity (SF-003).
   INVALID_CREDENTIALS: 'El correo o la contraseña no son correctos.',
   ROLE_IS_SYSTEM: 'Los roles del sistema no se pueden editar ni eliminar.',
+  TWO_FACTOR_REQUIRED: 'Ingresá el código de verificación de tu aplicación de autenticación.',
+  TWO_FACTOR_INVALID: 'El código de verificación no es correcto.',
+  TWO_FACTOR_SETUP_REQUIRED: 'Tu rol exige verificación en dos pasos. Activala para continuar.',
+  TWO_FACTOR_NOT_STARTED: 'Primero iniciá la configuración de la verificación en dos pasos.',
+  TWO_FACTOR_ALREADY_ENABLED: 'La verificación en dos pasos ya está activada.',
+  TWO_FACTOR_MANDATORY: 'Tu rol exige verificación en dos pasos: no se puede desactivar.',
+  LINK_INVALID: 'El enlace no es válido o ya venció. Pedí uno nuevo.',
+  PASSWORD_WEAK: 'La contraseña debe tener entre 10 y 72 caracteres y no puede ser igual a tu correo.',
+  MEMBERSHIP_EXISTS: 'Esa persona ya pertenece a esta empresa.',
+  ROLE_INVALID: 'El rol indicado no existe.',
+  ROLE_NOT_ASSIGNABLE: 'No podés asignar ese rol.',
+  ROLE_IN_USE: 'El rol está asignado a usuarios y no se puede eliminar.',
+  ROLE_PERMISSION_ESCALATION: 'No podés otorgar permisos que vos no tenés.',
+  ROLE_PERMISSIONS_INVALID: 'Alguno de los permisos indicados no existe.',
+  ROLE_NAME_DUPLICATE: 'Ya existe un rol con ese nombre.',
 } as const;
 
 export type ErrorCode = keyof typeof ERRORS;
