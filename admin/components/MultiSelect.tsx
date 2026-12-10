@@ -1,6 +1,7 @@
 'use client';
 
 import { createListCollection, Portal, Select } from '@chakra-ui/react';
+import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 
 export type Option = { value: string; label: string; hint?: string };
@@ -10,7 +11,7 @@ export default function MultiSelect({
   options,
   value,
   onChange,
-  placeholder = 'Select…',
+  placeholder,
   disabled = false,
   width = '240px',
   label,
@@ -25,9 +26,10 @@ export default function MultiSelect({
   /** Accessible name. */
   label?: string;
 }) {
+  const t = useTranslations('common');
   const collection = useMemo(() => createListCollection({ items: options }), [options]);
   const picked = options.filter((o) => value.includes(o.value));
-  const summary = picked.length <= 2 ? picked.map((o) => o.label).join(', ') : `${picked.length} selected`;
+  const summary = picked.length <= 2 ? picked.map((o) => o.label).join(', ') : t('nSelected', { count: picked.length });
   return (
     <Select.Root
       multiple
@@ -39,10 +41,10 @@ export default function MultiSelect({
       width={width}
       positioning={{ sameWidth: false }}
     >
-      <Select.HiddenSelect aria-label={label ?? placeholder} />
+      <Select.HiddenSelect aria-label={label ?? placeholder ?? t('select')} />
       <Select.Control>
         <Select.Trigger>
-          <Select.ValueText placeholder={placeholder}>{picked.length ? summary : undefined}</Select.ValueText>
+          <Select.ValueText placeholder={placeholder ?? t('select')}>{picked.length ? summary : undefined}</Select.ValueText>
         </Select.Trigger>
         <Select.IndicatorGroup>
           {picked.length > 0 && <Select.ClearTrigger />}

@@ -1,12 +1,15 @@
 'use client';
 
 import { Button, Card, Flex, Input, Text } from '@chakra-ui/react';
+import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 import { ApiError } from '@/lib/api';
 import { forgetStepUp, needsEnrolment, requestStepUp, stepUpHeaders } from '@/lib/stepup';
 
 /** Asks for the code from the authenticator app (or a recovery code) and gets the step-up token. */
 function StepUpPrompt({ onDone }: { onDone: (ok: boolean) => void }) {
+  const t = useTranslations('stepUp');
+  const tc = useTranslations('common');
   const [code, setCode] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -22,10 +25,10 @@ function StepUpPrompt({ onDone }: { onDone: (ok: boolean) => void }) {
       const api = e instanceof ApiError ? e : null;
       setError(
         api?.code === 'WRONG_CODE'
-          ? 'That code is not right. Use the current code from your app, or a recovery code.'
+          ? t('wrongCode')
           : api?.code === 'TOO_MANY_ATTEMPTS'
-            ? 'Too many wrong codes. Try again in 10 minutes.'
-            : (api?.message ?? 'Something went wrong'),
+            ? t('tooManyAttempts')
+            : (api?.message ?? tc('somethingWentWrong')),
       );
     } finally {
       setBusy(false);
@@ -33,11 +36,11 @@ function StepUpPrompt({ onDone }: { onDone: (ok: boolean) => void }) {
   }
 
   return (
-    <Card.Root mb="3" borderColor="orange.muted" role="group" aria-label="Second factor">
+    <Card.Root mb="3" borderColor="orange.muted" role="group" aria-label={t('groupLabel')}>
       <Card.Body>
-        <Text fontWeight="medium">Confirm with your second factor</Text>
+        <Text fontWeight="medium">{t('title')}</Text>
         <Text textStyle="sm" color="fg.muted" mb="2">
-          Enter the 6-digit code from your authenticator app, or one of your recovery codes (like abcde-23456) if you lost your phone. It stays valid for 10 minutes.
+          {t('help')}
         </Text>
         <Flex gap="2" wrap="wrap" align="center">
           <Input
@@ -48,17 +51,17 @@ function StepUpPrompt({ onDone }: { onDone: (ok: boolean) => void }) {
             autoCapitalize="none"
             autoCorrect="off"
             spellCheck={false}
-            placeholder="123456 or abcde-23456"
-            aria-label="Code"
+            placeholder={t('placeholder')}
+            aria-label={t('codeLabel')}
             value={code}
             onChange={(e) => setCode(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && submit()}
           />
           <Button size="sm" onClick={submit} loading={busy} disabled={!code.trim()}>
-            Confirm
+            {tc('confirm')}
           </Button>
           <Button size="sm" variant="ghost" onClick={() => onDone(false)} disabled={busy}>
-            Cancel
+            {tc('cancel')}
           </Button>
         </Flex>
         {error && (

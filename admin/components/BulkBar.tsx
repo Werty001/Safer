@@ -1,6 +1,7 @@
 'use client';
 
 import { Button, HStack, Text } from '@chakra-ui/react';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 export type BulkAction = {
@@ -30,6 +31,7 @@ export default function BulkBar({
 }) {
   const [confirming, setConfirming] = useState<BulkAction | null>(null);
   const [running, setRunning] = useState<string | null>(null);
+  const t = useTranslations('bulkBar');
   if (count === 0) return null;
 
   async function run(a: BulkAction) {
@@ -45,7 +47,7 @@ export default function BulkBar({
   return (
     <HStack
       role="toolbar"
-      aria-label="Bulk actions"
+      aria-label={t('toolbar')}
       // Floats at the bottom of the screen, so selecting rows never moves the list.
       position="fixed"
       bottom="4"
@@ -65,16 +67,16 @@ export default function BulkBar({
       borderColor="blue.muted"
     >
       <Text fontWeight="semibold" me="1">
-        {count} {count === 1 ? noun[0] : noun[1]} selected
+        {t('selected', { count, noun: count === 1 ? noun[0] : noun[1] })}
       </Text>
       {confirming ? (
         <>
           <Text>{confirming.confirm}</Text>
           <Button size="xs" colorPalette="red" loading={running !== null} onClick={() => run(confirming)}>
-            Yes, {confirming.label.toLowerCase()}
+            {t('confirmYes', { action: confirming.label.toLowerCase() })}
           </Button>
           <Button size="xs" variant="outline" onClick={() => setConfirming(null)}>
-            Cancel
+            {t('cancel')}
           </Button>
         </>
       ) : (
@@ -96,7 +98,7 @@ export default function BulkBar({
         </>
       )}
       <Button size="xs" variant="ghost" ms="auto" onClick={onClear}>
-        Clear selection
+        {t('clear')}
       </Button>
     </HStack>
   );
