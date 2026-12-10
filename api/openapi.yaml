@@ -210,14 +210,189 @@ paths:
       responses:
         '200': { description: Closed, content: { application/json: { schema: { $ref: '#/components/schemas/FieldWork' } } } }
         '409': { description: FIELD_WORK_ALREADY_CLOSED, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /v1/auth/login:
+    post:
+      summary: Sign in with e-mail and password (and the second factor when set up)
+      description: |
+        `client: browser` (default, the admin panel) answers with httpOnly cookies and a `csrf` value to send back as `X-CSRF-Token` on writes.
+        `client: app` (the field app) answers with `access_token` and `refresh_token` in the body.
+        Answers 401 `TWO_FACTOR_REQUIRED` when the account has a second factor and no code was sent; send `totp_code` or `recovery_code` and repeat.
+      operationId: login
+      tags: [auth]
+      security: []
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/LoginInput' } } } }
+      responses:
+        '200': { description: Signed in, content: { application/json: { schema: { $ref: '#/components/schemas/SessionResponse' } } } }
+        '401': { description: 'INVALID_CREDENTIALS, TWO_FACTOR_REQUIRED or TWO_FACTOR_INVALID', content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '429': { description: Too many attempts }
+  /v1/auth/refresh:
+    post:
+      summary: Trade a refresh token for a new session (rotation)
+      description: Browser sessions use the refresh cookie and need an allowed `Origin`. Apps send `refresh_token` and `client` = app. A token used again after 30 seconds ends its whole sign-in.
+      operationId: refresh
+      tags: [auth]
+      security: []
+      requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/RefreshInput' } } } }
+      responses:
+        '200': { description: New session, content: { application/json: { schema: { $ref: '#/components/schemas/SessionResponse' } } } }
+        '401': { description: Unknown, expired or revoked token }
+  /v1/auth/logout:
+    post:
+      summary: End the sign-in and clear the cookies
+      operationId: logout
+      tags: [auth]
+      security: []
+      requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/RefreshInput' } } } }
+      responses:
+        '204': { description: Signed out }
+  /v1/auth/forgot-password:
+    post:
+      summary: Send a password reset link (always 204, whether or not the e-mail has an account)
+      operationId: forgotPassword
+      tags: [auth]
+      security: []
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [email], properties: { email: { type: string, format: email } } } } } }
+      responses:
+        '204': { description: Accepted }
+  /v1/auth/reset-password:
+    post:
+      summary: Set a password with a reset link or an invitation link
+      description: The link works once. An invitation link also activates the account (invitations last 72 hours, resets 60 minutes). Ends every other session of the person.
+      operationId: resetPassword
+      tags: [auth]
+      security: []
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [token, password], properties: { token: { type: string }, password: { type: string, minLength: 10, maxLength: 72 } } } } } }
+      responses:
+        '204': { description: Password set }
+        '400': { description: LINK_INVALID or PASSWORD_WEAK, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /v1/auth/2fa/setup:
+    post:
+      summary: Start setting up the second factor (returns the secret and the otpauth link)
+      operationId: twoFactorSetup
+      tags: [auth]
+      responses:
+        '200': { description: Secret to scan, content: { application/json: { schema: { type: object, properties: { secret: { type: string }, otpauth_uri: { type: string } } } } } }
+        '409': { description: TWO_FACTOR_ALREADY_ENABLED }
+  /v1/auth/2fa/enable:
+    post:
+      summary: Confirm the second factor with a code; returns ten one-time recovery codes (shown once)
+      operationId: twoFactorEnable
+      tags: [auth]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [code], properties: { code: { type: string } } } } } }
+      responses:
+        '200': { description: Enabled, content: { application/json: { schema: { type: object, properties: { recovery_codes: { type: array, items: { type: string } } } } } } }
+        '400': { description: TWO_FACTOR_INVALID }
+        '409': { description: TWO_FACTOR_NOT_STARTED or TWO_FACTOR_ALREADY_ENABLED }
+  /v1/auth/2fa/disable:
+    post:
+      summary: Switch the second factor off (password and a code). Refused while the person's role requires it
+      operationId: twoFactorDisable
+      tags: [auth]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [password, code], properties: { password: { type: string }, code: { type: string } } } } } }
+      responses:
+        '204': { description: Disabled }
+        '403': { description: TWO_FACTOR_MANDATORY }
+  /v1/me:
+    get:
+      summary: The signed-in person, their second-factor state and their access in every company
+      operationId: me
+      tags: [auth]
+      responses:
+        '200': { description: The person, content: { application/json: { schema: { $ref: '#/components/schemas/Me' } } } }
+        '401': { description: Not signed in }
+  /v1/permissions:
+    get:
+      summary: Permission catalogue with Spanish labels, grouped by module
+      operationId: listPermissions
+      tags: [users]
+      responses:
+        '200': { description: Catalogue, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/PermissionInfo' } } } } }
+  /v1/companies/{companyId}/users:
+    parameters: [{ $ref: '#/components/parameters/companyId' }]
+    get:
+      summary: People with a role in the company
+      operationId: listCompanyUsers
+      tags: [users]
+      security: [{ session: [users.view] }]
+      responses:
+        '200': { description: Members, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/CompanyUser' } } } } }
+        '404': { description: The path company is not the acting company (X-Company-Id), or the person has no role there }
+    post:
+      summary: Invite a person by e-mail (or add an existing person) with a role
+      description: A new person gets an invitation e-mail in Spanish with a 72-hour link to set their password. The change is recorded in `identity_events`.
+      operationId: inviteUser
+      tags: [users]
+      security: [{ session: [users.manage] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/InviteInput' } } } }
+      responses:
+        '201': { description: Invited, content: { application/json: { schema: { type: object, properties: { user_id: { type: string, format: uuid }, email: { type: string }, display_name: { type: string }, role_id: { type: string }, role_name: { type: string }, invited: { type: boolean } } } } } }
+        '400': { description: ROLE_INVALID }
+        '403': { description: ROLE_NOT_ASSIGNABLE }
+        '409': { description: MEMBERSHIP_EXISTS, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /v1/memberships/{userId}/{companyId}:
+    parameters:
+      - { name: userId, in: path, required: true, schema: { type: string, format: uuid } }
+      - { $ref: '#/components/parameters/companyId' }
+    patch:
+      summary: Change a person's role in the company (recorded with before and after)
+      operationId: changeMembershipRole
+      tags: [users]
+      security: [{ session: [users.manage] }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [role_id], properties: { role_id: { type: string } } } } } }
+      responses:
+        '200': { description: Changed }
+        '403': { description: Changing one's own role, or ROLE_NOT_ASSIGNABLE }
+        '404': { description: No such membership }
+  /v1/roles:
+    get:
+      summary: System roles and the tenant's custom roles
+      operationId: listRoles
+      tags: [users]
+      security: [{ session: [users.view] }]
+      responses:
+        '200': { description: Roles, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Role' } } } } }
+    post:
+      summary: Create a custom role
+      description: A role may hold only permissions the caller holds (ROLE_PERMISSION_ESCALATION otherwise).
+      operationId: createRole
+      tags: [users]
+      security: [{ session: [roles.manage] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/RoleInput' } } } }
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/Role' } } } }
+        '409': { description: ROLE_NAME_DUPLICATE }
+  /v1/roles/{id}:
+    parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+    patch:
+      summary: Edit a custom role
+      operationId: updateRole
+      tags: [users]
+      security: [{ session: [roles.manage] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/RoleInput' } } } }
+      responses:
+        '200': { description: Updated, content: { application/json: { schema: { $ref: '#/components/schemas/Role' } } } }
+        '403': { description: ROLE_IS_SYSTEM }
+    delete:
+      summary: Delete a custom role that nobody holds
+      operationId: deleteRole
+      tags: [users]
+      security: [{ session: [roles.manage] }]
+      responses:
+        '204': { description: Deleted }
+        '403': { description: ROLE_IS_SYSTEM }
+        '409': { description: ROLE_IN_USE }
 components:
   securitySchemes:
     session:
-      type: apiKey
-      in: header
-      name: X-Company-Id
-      description: Placeholder until SF-003. Company routes carry X-Company-Id (the acting company); the session arrives with SF-003.
+      type: http
+      scheme: bearer
+      description: |
+        Access token from /v1/auth/login. Apps send `Authorization: Bearer`; the admin panel sends the httpOnly session cookie
+        plus `X-CSRF-Token` on writes. Company routes also send `X-Company-Id` (the acting company): 404 when the person has no
+        role there, 403 when the role lacks the permission listed on the route. Tenant administrators may omit it on
+        tenant-level routes and send `X-Tenant-Id` instead. Scopes below are the required permission keys.
   parameters:
+    companyId: { name: companyId, in: path, required: true, schema: { type: string, format: uuid } }
     id: { name: id, in: path, required: true, schema: { type: string, format: uuid } }
   responses:
     Error:
@@ -328,3 +503,82 @@ components:
         start_date: { type: string, format: date }
         planned_end_date: { type: string, format: date }
         status: { type: string, enum: [planned, active, suspended], description: 'On create only planned or active' }
+    LoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string }
+        totp_code: { type: string, description: Six digits from the authenticator app }
+        recovery_code: { type: string, description: 'One-time code like abcde-fghij' }
+        client: { type: string, enum: [browser, app], default: browser }
+    RefreshInput:
+      type: object
+      properties:
+        client: { type: string, enum: [browser, app], default: browser }
+        refresh_token: { type: string, description: App only }
+    Membership:
+      type: object
+      properties:
+        company_id: { type: string, format: uuid }
+        company_name: { type: string }
+        tenant_id: { type: string, format: uuid }
+        role_id: { type: string }
+        role_name: { type: string }
+        source: { type: string, enum: [membership, tenant_admin, platform_admin] }
+        permissions: { type: array, items: { type: string } }
+    Me:
+      type: object
+      properties:
+        user: { type: object, properties: { id: { type: string, format: uuid }, email: { type: string }, display_name: { type: string }, locale: { type: string }, platform_admin: { type: boolean } } }
+        two_factor: { type: object, properties: { enabled: { type: boolean }, required: { type: boolean } } }
+        memberships: { type: array, items: { $ref: '#/components/schemas/Membership' } }
+    SessionResponse:
+      allOf:
+        - $ref: '#/components/schemas/Me'
+        - type: object
+          properties:
+            expires_in: { type: integer, description: Seconds the access token lives (3600) }
+            csrf: { type: string, description: Browser only. Send as X-CSRF-Token on writes }
+            access_token: { type: string, description: App only }
+            refresh_token: { type: string, description: App only }
+    PermissionInfo:
+      type: object
+      properties:
+        key: { type: string, example: users.manage }
+        module: { type: string, example: Usuarios }
+        label: { type: string }
+        description: { type: string }
+    Role:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        permissions: { type: array, items: { type: string } }
+        is_system: { type: boolean }
+    RoleInput:
+      type: object
+      properties:
+        name: { type: string }
+        permissions: { type: array, items: { type: string } }
+    CompanyUser:
+      type: object
+      properties:
+        user_id: { type: string, format: uuid }
+        email: { type: string }
+        display_name: { type: string }
+        status: { type: string, enum: [invited, active, disabled] }
+        role_id: { type: string }
+        role_name: { type: string }
+        two_factor: { type: boolean }
+        last_login_at: { type: [string, 'null'], format: date-time }
+        created_at: { type: string, format: date-time }
+    InviteInput:
+      type: object
+      required: [email, display_name, role_id]
+      properties:
+        email: { type: string, format: email }
+        display_name: { type: string }
+        role_id: { type: string }
+        national_id: { type: string }
+        phone: { type: string }
