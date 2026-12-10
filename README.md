@@ -29,6 +29,12 @@ npm run start:dev                                 # 4. API on http://localhost:4
 cd ../admin && npm ci && npm run dev              # 5. back office on http://localhost:3000
 ```
 
+The first sign-in needs a platform administrator (SF-003). Create it with a password from the environment, so it stays out of your shell history, then sign in at http://localhost:3000 (it must set up a second factor right away; invitation e-mails land in Mailpit):
+
+```bash
+cd backend && SAFER_ADMIN_PASSWORD='choose-a-long-one' npm run create-admin -- you@example.org "Your Name"
+```
+
 Field app: `cd mobile && flutter pub get && flutter run` (the Android emulator reaches the API at `--dart-define=API_BASE_URL=http://10.0.2.2:4000`).
 
 ## Tests
