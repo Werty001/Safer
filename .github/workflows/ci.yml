@@ -40,12 +40,13 @@ jobs:
           files="$(git diff --name-only "$base" HEAD)"
           echo "Changed files:"
           echo "$files"
-          if echo "$files" | grep -Eq '^\.github/workflows/ci\.yml$'; then
+          # Here-strings, not `echo | grep -q`: grep -q exits early and pipefail turns the SIGPIPE into a false negative.
+          if grep -Eq '^\.github/workflows/ci\.yml$' <<<"$files"; then
             echo "Workflow changed; running every package job."
             for k in backend admin mobile deploy; do echo "$k=true" >> "$GITHUB_OUTPUT"; done
           else
             mark() {
-              if echo "$files" | grep -Eq "$2"; then
+              if grep -Eq "$2" <<<"$files"; then
                 echo "$1=true" >> "$GITHUB_OUTPUT"
               else
                 echo "$1=false" >> "$GITHUB_OUTPUT"

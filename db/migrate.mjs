@@ -35,6 +35,7 @@ const { Client } = loadPg();
 
 function migrationFiles() {
   const dir = join(here, 'migrations');
+  if (!existsSync(dir)) return [];
   return readdirSync(dir)
     .filter((name) => /^\d+_.*\.sql$/.test(name))
     .map((name) => ({ version: name.replace(/\.sql$/, ''), number: Number(name.split('_')[0]), sql: readFileSync(join(dir, name), 'utf8') }))
