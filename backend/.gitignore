@@ -1,0 +1,12 @@
+
+# NestJS Observe key pair
+.env
+
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Uploaded files (trail photos)
+uploads/

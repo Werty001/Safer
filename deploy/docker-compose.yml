@@ -1,0 +1,136 @@
+# Production stack. Nothing in this file is a secret: copy deploy/.env.example to
+# deploy/.env and fill it in on the server. Postgres is not published to the host.
+# Hosting target: a locally operated cloud in Argentina (ADR 0001, SF-007).
+name: safer
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      API_HOST: ${API_HOST:?Set API_HOST, for example api.example.com}
+      ADMIN_HOST: ${ADMIN_HOST:?Set ADMIN_HOST, for example admin.example.com}
+      ACME_EMAIL: ${ACME_EMAIL:?Set ACME_EMAIL so Let's Encrypt can reach you}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    mem_limit: 128m
+    cpus: "0.25"
+    depends_on:
+      backend:
+        condition: service_healthy
+      admin:
+        condition: service_healthy
+    networks: [web]
+
+  backend:
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: "4000"
+      DATABASE_URL: postgres://${POSTGRES_USER:-safer}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-safer}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET to at least 32 random characters}
+      CORS_ORIGINS: ${CORS_ORIGINS:?Set CORS_ORIGINS}
+      SMTP_HOST: ${SMTP_HOST:?Set SMTP_HOST}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-true}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      MAIL_FROM: ${MAIL_FROM:?Set MAIL_FROM}
+      S3_ENDPOINT: ${S3_ENDPOINT:-}
+      S3_REGION: ${S3_REGION:-us-east-1}
+      S3_BUCKET: ${S3_BUCKET:-}
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-}
+      S3_FORCE_PATH_STYLE: ${S3_FORCE_PATH_STYLE:-true}
+    mem_limit: 512m
+    cpus: "0.75"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [web, data]
+
+  admin:
+    build:
+      context: ../admin
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:?Set NEXT_PUBLIC_API_URL to the public API origin}
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOSTNAME: 0.0.0.0
+    mem_limit: 384m
+    cpus: "0.50"
+    networks: [web]
+
+  db:
+    image: postgis/postgis:16-3.4
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-safer}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-safer}
+    command:
+      - postgres
+      - -c
+      - shared_buffers=256MB
+      - -c
+      - effective_cache_size=512MB
+      - -c
+      - max_connections=40
+      - -c
+      - random_page_cost=1.1
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    shm_size: 512mb
+    mem_limit: 1536m
+    cpus: "1.0"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+    networks: [data]
+
+  # Nightly encrypted dump. Not started by a normal `up`.
+  backup:
+    profiles: ["backup"]
+    build:
+      context: .
+      dockerfile: backup.Dockerfile
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-safer}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-safer}
+      BACKUP_PASSPHRASE: ${BACKUP_PASSPHRASE:-}
+      # Its own bucket and key, never the evidence S3_* values: the API's key must not be able to delete a dump.
+      BACKUP_S3_ENDPOINT: ${BACKUP_S3_ENDPOINT:-}
+      BACKUP_S3_REGION: ${BACKUP_S3_REGION:-us-east-1}
+      BACKUP_S3_BUCKET: ${BACKUP_S3_BUCKET:-}
+      BACKUP_S3_ACCESS_KEY_ID: ${BACKUP_S3_ACCESS_KEY_ID:-}
+      BACKUP_S3_SECRET_ACCESS_KEY: ${BACKUP_S3_SECRET_ACCESS_KEY:-}
+      BACKUP_PREFIX: ${BACKUP_PREFIX:-backups}
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-30}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+    networks: [data]
+
+networks:
+  web:
+  data:
+    internal: true
+
+volumes:
+  db-data:
+  caddy-data:
+  caddy-config:

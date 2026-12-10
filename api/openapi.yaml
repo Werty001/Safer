@@ -1,0 +1,35 @@
+# Safer HTTP contract.
+# Controller routes describe what the backend serves today.
+# `node api/check-routes.mjs` fails when a controller route is missing from this file.
+openapi: 3.1.0
+info:
+  title: Safer API
+  version: 0.1.0
+  description: |
+    HTTP contract of the Safer API (HSE management platform).
+
+    Errors are JSON. Refusals carry a machine-readable `code`:
+    `{ "code": "...", "message": "..." }`. Validation errors are
+    `{ "statusCode": 400, "message": "..." }`.
+servers:
+  - url: http://localhost:4000
+    description: Local development
+paths:
+  /health:
+    get:
+      summary: Liveness and database check
+      description: Runs `SELECT 1` against Postgres. Answers 500 when the database is unreachable.
+      operationId: health
+      tags: [system]
+      responses:
+        '200':
+          description: The API and the database answer.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status:
+                    type: string
+                    enum: [ok]

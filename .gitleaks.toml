@@ -1,0 +1,7 @@
+# Gitleaks rules for Safer. The workflow at .github/workflows/gitleaks.yml loads this file.
+# Built-in rules stay on. A finding fails the pull request.
+
+title = "Safer gitleaks"
+
+[extend]
+useDefault = true

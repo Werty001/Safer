@@ -1,0 +1,41 @@
+export const LOCAL_DEV_JWT_SECRET = 'local-dev-only-not-for-production-use!!';
+
+export const CORS_ALLOWED_HEADERS = ['Content-Type', 'Authorization', 'X-CSRF-Token', 'X-Step-Up'];
+
+/** Problems with the runtime environment. Empty when the process may start. */
+export function configIssues(env: NodeJS.ProcessEnv = process.env): string[] {
+  const issues: string[] = [];
+  const prod = env.NODE_ENV === 'production';
+  if (!env.DATABASE_URL?.trim()) issues.push('DATABASE_URL is not set.');
+  if (prod) {
+    if (!env.CORS_ORIGINS?.trim()) issues.push('CORS_ORIGINS is required in production (the admin origin).');
+    if (env.JWT_SECRET === LOCAL_DEV_JWT_SECRET) issues.push('JWT_SECRET is the local development placeholder. Generate one with: openssl rand -base64 48');
+    if (env.JWT_SECRET !== undefined && env.JWT_SECRET.length < 32) issues.push('JWT_SECRET must be at least 32 characters in production.');
+  }
+  return issues;
+}
+
+/** Throws with every problem at once, so the operator fixes them in one pass. */
+export function assertRuntimeConfig(env: NodeJS.ProcessEnv = process.env): void {
+  const issues = configIssues(env);
+  if (issues.length) throw new Error(`Invalid configuration:\n- ${issues.join('\n- ')}`);
+}
+
+export function parseOriginList(value: string | undefined): string[] {
+  return (value ?? '')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+}
+
+/** Production: exactly the listed origins. Development: any localhost port, plus the list. */
+export function corsOrigins(env: NodeJS.ProcessEnv = process.env): Array<string | RegExp> {
+  const listed = parseOriginList(env.CORS_ORIGINS);
+  if (env.NODE_ENV === 'production') return listed;
+  return [...listed, /^http:\/\/localhost:\d+$/, /^http:\/\/127\.0\.0\.1:\d+$/];
+}
+
+/** The request path without the query string, so logs never carry tokens or search terms. */
+export function requestPath(url: string | undefined): string {
+  return String(url ?? '').split('?')[0];
+}

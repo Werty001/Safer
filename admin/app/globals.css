@@ -1,0 +1,5 @@
+/* Chakra UI styles the app (see components/ui/theme.ts). Only page-level basics here. */
+html,
+body {
+  height: 100%;
+}

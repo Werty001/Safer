@@ -1,0 +1,4 @@
+# Env files hold secrets. Only the .env.example files are tracked (SEC-10, DEPLOY.md "Where secrets live").
+.env
+.env.*
+!.env.example

@@ -1,16 +1,44 @@
-# my_app
+# Safer
 
-A new Flutter project.
+Health, Safety and Environment (HSE) management platform. Companies and HSE consultancies keep every HSE condition under control: risk mapping per site and role, training, PPE and tools, offline field audits, corrective actions and law-adaptive obligations (Argentina first). Records are append-only and verifiable.
 
-## Getting Started
+The 2022 Flutter + Firebase prototype lives on the `legacy-2022` branch.
 
-This project is a starting point for a Flutter application.
+## Architecture
 
-A few resources to get you started if this is your first Flutter project:
+| Path | What it is |
+|---|---|
+| `backend/` | NestJS API (TypeScript, Node.js 24), Postgres 16 + PostGIS through `pg` |
+| `admin/` | Next.js back office (App Router, TypeScript, Chakra UI) |
+| `mobile/` | Flutter field app (iOS and Android, Riverpod, go_router) |
+| `db/` | `init.sql` baseline, `migrations/NNN_name.sql`, `migrate.mjs` runner |
+| `api/` | `openapi.yaml` HTTP contract and `check-routes.mjs` |
+| `deploy/` | Production Docker Compose, Caddy, backup and restore scripts |
+| `docs/` | `ERD.md` and ADRs in `docs/adr/` |
+| `docker-compose.yml` | Development services: Postgres + PostGIS, Mailpit, MinIO |
 
-- [Lab: Write your first Flutter app](https://flutter.dev/docs/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://flutter.dev/docs/cookbook)
+## Local setup
 
-For help getting started with Flutter, view our
-[online documentation](https://flutter.dev/docs), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Needs Docker, Node.js 24, and Flutter 3.50 for the mobile app.
+
+```bash
+docker compose up -d                              # 1. Postgres, Mailpit, MinIO
+cp backend/.env.example backend/.env              # 2. local settings (no secrets in it)
+cd backend && npm ci && npm run migrate           # 3. install and create the schema
+npm run start:dev                                 # 4. API on http://localhost:4000/health
+cd ../admin && npm ci && npm run dev              # 5. back office on http://localhost:3000
+```
+
+Field app: `cd mobile && flutter pub get && flutter run` (the Android emulator reaches the API at `--dart-define=API_BASE_URL=http://10.0.2.2:4000`).
+
+## Tests
+
+| Package | Commands |
+|---|---|
+| `backend/` | `npm run lint`, `npm test`, `npm run build` (`npm run test:e2e` needs the database) |
+| `admin/` | `npm run lint`, `npm run build` |
+| `mobile/` | `flutter analyze`, `flutter test` |
+| contract | `node api/check-routes.mjs` |
+| `db/` | `npm run migrate` twice (second run applies nothing), `node db/migrate.mjs --self-test` |
+
+Mailpit inbox: http://localhost:8025. MinIO console: http://localhost:9001.
