@@ -5,6 +5,13 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
+  // Every user-visible text goes through messages/es-AR.json (SF-006). No literal text in JSX.
+  {
+    files: ['**/*.tsx'],
+    rules: {
+      'react/jsx-no-literals': ['error', { noStrings: false, allowedStrings: ['·', '/', '—', '-', ':', '(', ')', '%', '•'] }],
+    },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:
