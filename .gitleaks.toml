@@ -5,3 +5,8 @@ title = "Safer gitleaks"
 
 [extend]
 useDefault = true
+
+# The e2e tests use made-up passwords and a throwaway JWT secret to prove that wrong credentials are refused.
+[[allowlists]]
+description = "e2e test fixtures"
+paths = ['''backend/test/.*\.e2e-spec\.ts''']
