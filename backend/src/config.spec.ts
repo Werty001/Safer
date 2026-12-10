@@ -9,6 +9,7 @@ describe('config', () => {
   it('refuses development secrets and a missing CORS list in production', () => {
     const issues = configIssues({ NODE_ENV: 'production', DATABASE_URL: 'postgres://x', JWT_SECRET: LOCAL_DEV_JWT_SECRET });
     expect(issues).toHaveLength(2);
+    expect(configIssues({ NODE_ENV: 'production', DATABASE_URL: 'x', CORS_ORIGINS: 'https://a', JWT_SECRET: 'x'.repeat(40), AUTH_STUB: 'true' })).toEqual(['AUTH_STUB must not be enabled in production.']);
     expect(issues.join(' ')).toContain('CORS_ORIGINS');
     expect(issues.join(' ')).toContain('JWT_SECRET');
   });
