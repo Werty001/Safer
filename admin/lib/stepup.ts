@@ -1,4 +1,4 @@
-import { api, ApiError, getSession } from './api';
+import { api, ApiError, sessionStore } from './api';
 
 /**
  * The founder's step-up token (AOP-16): what `POST /auth/step-up` gives for a code, sent as `X-Step-Up` on the calls
@@ -7,10 +7,7 @@ import { api, ApiError, getSession } from './api';
  */
 let held: { value: string; userId: string; until: number } | null = null;
 
-const userId = () => {
-  const s = getSession();
-  return s.status === 'in' ? s.me.id : null;
-};
+const userId = () => sessionStore.userId || null;
 
 /** The headers to add to a call that needs the second factor: the token if there is a fresh one, else none. */
 export function stepUpHeaders(): Record<string, string> {

@@ -1,0 +1,91 @@
+'use client';
+
+import { Alert, Box, Button, Flex, Heading, Link, Text } from '@chakra-ui/react';
+import NextLink from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
+import { useEffect } from 'react';
+import Loading from '@/components/Loading';
+import Select from '@/components/Select';
+import { useSession } from '@/components/SessionProvider';
+
+/** The acting company chosen in the header. Pages read it with `useOrg()`. */
+export const useOrg = () => {
+  const { me, companyId } = useSession();
+  return { companyId, companies: me?.memberships ?? [] };
+};
+
+/** Header with the navigation, the company switcher and sign-out. Sends people who are not signed in to the sign-in page. */
+export default function PanelShell({ children }: { children: React.ReactNode }) {
+  const t = useTranslations('shell');
+  const { status, me, companyId, setCompanyId, signOut, can } = useSession();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (status === 'out') router.replace('/');
+  }, [status, router]);
+
+  if (status !== 'in' || !me) return <Loading />;
+  const mustSetUp2fa = me.two_factor.required && !me.two_factor.enabled;
+
+  return (
+    <>
+      <Flex align="center" gap="4" wrap="wrap" px="6" py="3" borderBottomWidth="1px" bg="bg.subtle">
+        <Heading size="md">{t('appName')}</Heading>
+        <Link asChild>
+          <NextLink href="/organizacion/establecimientos">{t('navSites')}</NextLink>
+        </Link>
+        <Link asChild>
+          <NextLink href="/organizacion/obras">{t('navFieldWorks')}</NextLink>
+        </Link>
+        {can('users.view') && (
+          <Link asChild>
+            <NextLink href="/usuarios">{t('navUsers')}</NextLink>
+          </Link>
+        )}
+        {can('users.view') && (
+          <Link asChild>
+            <NextLink href="/roles">{t('navRoles')}</NextLink>
+          </Link>
+        )}
+        <Link asChild>
+          <NextLink href="/seguridad">{t('navSecurity')}</NextLink>
+        </Link>
+        <Flex ms="auto" align="center" gap="3">
+          {me.memberships.length > 0 && (
+            <Select label={t('company')} width="260px" value={companyId} onChange={setCompanyId}>
+              {me.memberships.map((m) => (
+                <option key={m.company_id} value={m.company_id}>
+                  {m.company_name}
+                </option>
+              ))}
+            </Select>
+          )}
+          <Text textStyle="sm" color="fg.muted">
+            {me.user.display_name}
+          </Text>
+          <Button size="sm" variant="outline" onClick={() => void signOut()}>
+            {t('signOut')}
+          </Button>
+        </Flex>
+      </Flex>
+      <Box p="6">
+        {mustSetUp2fa && (
+          <Alert.Root status="warning" mb="4">
+            <Alert.Indicator />
+            <Alert.Content>
+              <Alert.Title>{t('twoFactorRequiredTitle')}</Alert.Title>
+              <Alert.Description>
+                {t('twoFactorRequiredText')}{' '}
+                <Link asChild>
+                  <NextLink href="/seguridad">{t('twoFactorRequiredAction')}</NextLink>
+                </Link>
+              </Alert.Description>
+            </Alert.Content>
+          </Alert.Root>
+        )}
+        {companyId ? <div key={companyId}>{children}</div> : <Text>{t('noCompanies')}</Text>}
+      </Box>
+    </>
+  );
+}
