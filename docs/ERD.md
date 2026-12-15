@@ -135,3 +135,46 @@ erDiagram
 `schema_migrations` is created by `db/migrate.mjs`. Row-level security (`app.tenant_id`, `app.company_id`, role `safer_app`) applies to `companies`, `sites`, `areas` and `field_works`: see [ADR 0002](adr/0002-tenancy.md).
 
 The identity tables (`users`, `roles`, `memberships`, `tenant_admins`, `refresh_tokens`, `auth_links`, `identity_events`) have no row-level security and `safer_app` has no grant on them: only the auth layer reads them, always filtering by user or company. See [ADR 0003](adr/0003-authentication.md).
+
+## Provable records (SF-004)
+
+```mermaid
+erDiagram
+    companies ||--o{ record_events : "chain per company"
+    companies ||--|| ledger_heads : "last event"
+    companies ||--o{ evidence_files : "write-once files"
+    companies ||--o{ audit_events : "who changed what"
+    record_events {
+        bigint id PK
+        uuid company_id FK
+        text entity
+        uuid entity_id
+        int version
+        text action "create update void sign"
+        jsonb payload
+        text reason "required for update and void"
+        bytea prev_hash
+        bytea hash
+    }
+    ledger_heads {
+        uuid company_id PK
+        bigint last_id
+        bytea last_hash
+    }
+    evidence_files {
+        uuid id PK
+        uuid company_id FK
+        bytea sha256 "unique per company"
+        text storage_key
+    }
+    audit_events {
+        bigint id PK
+        uuid company_id
+        text actor_type
+        text action
+        jsonb before
+        jsonb after
+    }
+```
+
+`record_events`, `evidence_files` and `audit_events` refuse UPDATE, DELETE and TRUNCATE through triggers, for every role. `record_events`, `ledger_heads` and `evidence_files` are under row-level security; `audit_events` is only read and written through the owner connection. See [ADR 0004](adr/0004-provable-records.md).
