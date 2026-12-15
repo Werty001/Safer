@@ -39,3 +39,4 @@ Re-run only what failed while fixing, then the full set once before the PR.
 - Every table is scoped to a company (SF-002). Every query that reads tenant data filters by company.
 - Migrations are forward-only SQL files `db/migrations/NNN_name.sql`. Never edit one that has been merged.
 - Do not copy business modules from other repositories, only infrastructure the ticket lists under "Reuse".
+- Localisation (SF-006): admin text in `admin/messages/es-AR.json` (`useTranslations`), app text in `mobile/lib/l10n/app_es.arb`, API messages through `AppError(code, status)` with the catalogue `backend/src/i18n/es-AR.ts`. Use the terms of `docs/glossary.md`. Format dates with `lib/format.ts` (admin) and `core/format.dart` (app).

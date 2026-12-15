@@ -1,0 +1,41 @@
+{
+  "common": {
+    "appName": "Safer",
+    "adminName": "Safer · Administración",
+    "loading": "Cargando…",
+    "cancel": "Cancelar",
+    "confirm": "Confirmar",
+    "save": "Guardar",
+    "somethingWentWrong": "Algo salió mal",
+    "nSelected": "{count, plural, one {# seleccionado} other {# seleccionados}}",
+    "select": "Seleccionar…"
+  },
+  "metadata": {
+    "title": "Safer · Administración",
+    "description": "Panel de administración de Safer, la plataforma de gestión de Seguridad, Salud y Ambiente"
+  },
+  "signIn": {
+    "title": "Iniciar sesión",
+    "placeholderNotice": "El acceso se habilita con el ticket de autenticación. Esta pantalla es un marcador de posición.",
+    "email": "Correo electrónico",
+    "emailPlaceholder": "nombre@empresa.com",
+    "password": "Contraseña",
+    "submit": "Ingresar"
+  },
+  "stepUp": {
+    "title": "Confirmá con tu segundo factor",
+    "help": "Ingresá el código de 6 dígitos de tu aplicación de autenticación, o uno de tus códigos de recuperación (por ejemplo abcde-23456) si perdiste el teléfono. Es válido por 10 minutos.",
+    "placeholder": "123456 o abcde-23456",
+    "codeLabel": "Código",
+    "groupLabel": "Segundo factor",
+    "wrongCode": "Ese código no es correcto. Usá el código actual de tu aplicación o un código de recuperación.",
+    "tooManyAttempts": "Demasiados códigos incorrectos. Probá de nuevo en 10 minutos."
+  },
+  "bulkBar": {
+    "selected": "{count} {noun} {count, plural, one {seleccionado} other {seleccionados}}",
+    "toolbar": "Acciones en lote",
+    "clear": "Quitar selección",
+    "confirmYes": "Sí, {action}",
+    "cancel": "Cancelar"
+  }
+}

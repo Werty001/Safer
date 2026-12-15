@@ -20,4 +20,9 @@ describe('GET /health (e2e)', () => {
   it('answers ok after SELECT 1', async () => {
     await request(app.getHttpServer()).get('/health').expect(200).expect({ status: 'ok' });
   });
+
+  it('answers errors with a stable code and a Spanish message', async () => {
+    const res = await request(app.getHttpServer()).get('/no-such-route').expect(404);
+    expect(res.body).toEqual({ statusCode: 404, code: 'NOT_FOUND', message: 'No encontramos lo que buscás.' });
+  });
 });

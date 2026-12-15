@@ -1,18 +1,23 @@
 import type { Metadata } from 'next';
+import { NextIntlClientProvider } from 'next-intl';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { Provider } from '@/components/ui/provider';
 import './globals.css';
 
-export const metadata: Metadata = {
-  title: 'Safer · Admin',
-  description: 'Back office for Safer, the HSE management platform',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('metadata');
+  return { title: t('title'), description: t('description') };
+}
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const locale = await getLocale();
   return (
     // next-themes sets the light/dark class on <html> before React hydrates.
-    <html lang="es-AR" suppressHydrationWarning>
+    <html lang={locale} suppressHydrationWarning>
       <body>
-        <Provider>{children}</Provider>
+        <NextIntlClientProvider>
+          <Provider>{children}</Provider>
+        </NextIntlClientProvider>
       </body>
     </html>
   );
