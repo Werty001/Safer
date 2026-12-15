@@ -116,7 +116,7 @@ export class AuthService {
   }
 
   private adminUrl(path: string, token: string): string {
-    return `${(process.env.ADMIN_URL ?? 'http://localhost:3000').replace(/\/+$/, '')}${path}?token=${encodeURIComponent(token)}`;
+    return `${(process.env.ADMIN_URL ?? 'http://localhost:3100').replace(/\/+$/, '')}${path}?token=${encodeURIComponent(token)}`;
   }
 
   async sendInvite(db: Queryable, user: { id: string; email: string; display_name: string }, companyName: string): Promise<void> {

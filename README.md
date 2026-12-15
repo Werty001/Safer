@@ -25,17 +25,17 @@ Needs Docker, Node.js 24, and Flutter 3.50 for the mobile app.
 docker compose up -d                              # 1. Postgres, Mailpit, MinIO
 cp backend/.env.example backend/.env              # 2. local settings (no secrets in it)
 cd backend && npm ci && npm run migrate           # 3. install and create the schema
-npm run start:dev                                 # 4. API on http://localhost:4000/health
-cd ../admin && npm ci && npm run dev              # 5. back office on http://localhost:3000
+npm run start:dev                                 # 4. API on http://localhost:3101/health
+cd ../admin && npm ci && npm run dev              # 5. back office on http://localhost:3100
 ```
 
-The first sign-in needs a platform administrator (SF-003). Create it with a password from the environment, so it stays out of your shell history, then sign in at http://localhost:3000 (it must set up a second factor right away; invitation e-mails land in Mailpit):
+The first sign-in needs a platform administrator (SF-003). Create it with a password from the environment, so it stays out of your shell history, then sign in at http://localhost:3100 (it must set up a second factor right away; invitation e-mails land in Mailpit):
 
 ```bash
 cd backend && SAFER_ADMIN_PASSWORD='choose-a-long-one' npm run create-admin -- you@example.org "Your Name"
 ```
 
-Field app: `cd mobile && flutter pub get && flutter run` (the Android emulator reaches the API at `--dart-define=API_BASE_URL=http://10.0.2.2:4000`).
+Field app: `cd mobile && flutter pub get && flutter run` (the Android emulator reaches the API at `--dart-define=API_BASE_URL=http://10.0.2.2:3101`).
 
 ## Tests
 
@@ -47,4 +47,16 @@ Field app: `cd mobile && flutter pub get && flutter run` (the Android emulator r
 | contract | `node api/check-routes.mjs` |
 | `db/` | `npm run migrate` twice (second run applies nothing), `node db/migrate.mjs --self-test` |
 
-Mailpit inbox: http://localhost:8025. MinIO console: http://localhost:9001.
+### Ports
+
+Safer's development ports are away from the usual defaults, so it runs next to other projects.
+
+| Service | Port | Change it |
+|---|---|---|
+| Admin | 3100 | `admin`: `npm run dev -- -p <port>`; update `ADMIN_URL` in `backend/.env` |
+| API | 3101 | `PORT` in `backend/.env`; admin reads `NEXT_PUBLIC_API_URL` |
+| Postgres | 5433 | `SAFER_DB_PORT`; update `DATABASE_URL` |
+| Mailpit inbox / SMTP | 8026 / 1026 | `SAFER_MAIL_UI_PORT`, `SAFER_SMTP_PORT`; update `SMTP_PORT` |
+| MinIO API / console | 9100 / 9101 | `SAFER_S3_PORT`, `SAFER_S3_CONSOLE_PORT`; update `S3_ENDPOINT` |
+
+The compose project is named `safer` (containers `safer-*`, volumes `safer_*`), so it never shares containers or data with another stack. Mailpit inbox: http://localhost:8026. MinIO console: http://localhost:9101.

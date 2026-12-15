@@ -1,4 +1,4 @@
-export const API = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
+export const API = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3101';
 
 /** An error answer from the API. `code` is the machine-readable code when the API sends one (STEP_UP_REQUIRED, STALE, ...). */
 export class ApiError extends Error {

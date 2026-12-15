@@ -5,6 +5,6 @@ class AppConfig {
   /// The Android emulator reaches the host machine at 10.0.2.2; the iOS simulator at localhost.
   static const apiBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'http://localhost:4000',
+    defaultValue: 'http://localhost:3101',
   );
 }

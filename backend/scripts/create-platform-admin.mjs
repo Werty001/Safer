@@ -11,7 +11,7 @@ if (!email || password.length < 10 || Buffer.byteLength(password) > 72) {
   console.error('Usage: SAFER_ADMIN_PASSWORD=<10-72 characters> node scripts/create-platform-admin.mjs <email> [display name]');
   process.exit(1);
 }
-const client = new pg.Client({ connectionString: process.env.DATABASE_URL ?? 'postgres://safer:safer@localhost:5432/safer' });
+const client = new pg.Client({ connectionString: process.env.DATABASE_URL ?? 'postgres://safer:safer@localhost:5433/safer' });
 await client.connect();
 const hash = await bcrypt.hash(password, Number(process.env.BCRYPT_COST ?? 12));
 await client.query(
