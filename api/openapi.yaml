@@ -381,6 +381,72 @@ paths:
         '204': { description: Deleted }
         '403': { description: ROLE_IS_SYSTEM }
         '409': { description: ROLE_IN_USE }
+  /v1/records/{entity}/{id}/history:
+    parameters:
+      - { name: entity, in: path, required: true, schema: { type: string } }
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      summary: Every version of a provable record, oldest first, voided ones included
+      description: Needs the view permission of the entity or audit_log.view. Each event carries its hash and the previous one.
+      operationId: recordHistory
+      tags: [records]
+      security: [{ session: [audit_log.view] }]
+      responses:
+        '200': { description: Events, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/RecordEvent' } } } } }
+        '403': { description: FORBIDDEN }
+        '404': { description: No such record in this company }
+  /v1/evidence:
+    post:
+      summary: Upload evidence (JPEG, PNG or PDF, up to 15 MB)
+      description: The file type is decided from its content. The same file uploaded twice by one company gives the same id (duplicate true). Files are write-once.
+      operationId: uploadEvidence
+      tags: [records]
+      security: [{ session: [] }]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary }
+                captured_at: { type: string, format: date-time }
+                lat: { type: number }
+                lng: { type: number }
+      responses:
+        '201': { description: Stored, content: { application/json: { schema: { $ref: '#/components/schemas/Evidence' } } } }
+        '400': { description: EVIDENCE_REQUIRED or EVIDENCE_INVALID }
+        '413': { description: EVIDENCE_TOO_LARGE }
+        '415': { description: EVIDENCE_TYPE_UNSUPPORTED }
+  /v1/evidence/{id}:
+    parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+    get:
+      summary: The evidence file
+      operationId: getEvidence
+      tags: [records]
+      security: [{ session: [] }]
+      responses:
+        '200': { description: The file }
+        '404': { description: No such file in this company }
+  /v1/audit:
+    get:
+      summary: The company's audit log, newest first
+      description: Successful writes by signed-in people, with the redacted request. Page with before = next_before.
+      operationId: listAudit
+      tags: [records]
+      security: [{ session: [audit_log.view] }]
+      parameters:
+        - { name: actor, in: query, schema: { type: string } }
+        - { name: entity, in: query, schema: { type: string } }
+        - { name: entity_id, in: query, schema: { type: string } }
+        - { name: action, in: query, schema: { type: string } }
+        - { name: from, in: query, schema: { type: string } }
+        - { name: to, in: query, schema: { type: string } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 200 } }
+        - { name: before, in: query, schema: { type: integer } }
+      responses:
+        '200': { description: A page, content: { application/json: { schema: { $ref: '#/components/schemas/AuditPage' } } } }
 components:
   securitySchemes:
     session:
@@ -542,6 +608,34 @@ components:
             csrf: { type: string, description: Browser only. Send as X-CSRF-Token on writes }
             access_token: { type: string, description: App only }
             refresh_token: { type: string, description: App only }
+    RecordEvent:
+      type: object
+      properties:
+        version: { type: integer }
+        action: { type: string, enum: [create, update, void, sign] }
+        voided: { type: boolean }
+        payload: { type: object }
+        reason: { type: [string, 'null'] }
+        actor: { type: object, properties: { type: { type: string }, user_id: { type: [string, 'null'] }, name: { type: [string, 'null'] } } }
+        device_id: { type: [string, 'null'] }
+        client_created_at: { type: [string, 'null'], format: date-time }
+        server_received_at: { type: string, format: date-time }
+        geo: { type: [object, 'null'], properties: { lat: { type: number }, lng: { type: number }, accuracy_m: { type: [number, 'null'] } } }
+        prev_hash: { type: [string, 'null'] }
+        hash: { type: string }
+    Evidence:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        sha256: { type: string }
+        content_type: { type: string }
+        bytes: { type: integer }
+        duplicate: { type: boolean }
+    AuditPage:
+      type: object
+      properties:
+        items: { type: array, items: { type: object } }
+        next_before: { type: [integer, 'null'] }
     PermissionInfo:
       type: object
       properties:

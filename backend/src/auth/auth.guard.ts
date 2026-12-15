@@ -10,8 +10,11 @@ import { cookieSecure, CSRF_HEADER, csrfMatches, isStateChanging, originAllowed,
 
 export const REQUIRED_PERMISSION = 'requiredPermission';
 export const IS_PUBLIC = 'isPublic';
+export const REQUIRE_COMPANY = 'requireCompany';
 /** The route needs this permission in the company named by X-Company-Id (or, for tenant administrators, in the tenant). */
 export const RequirePermission = (permission: Permission) => SetMetadata(REQUIRED_PERMISSION, permission);
+/** The route needs a company context (X-Company-Id) but no single permission; the handler checks what the person may see. */
+export const RequireCompany = () => SetMetadata(REQUIRE_COMPANY, true);
 /** No session needed: health check, sign-in, password reset. Everything else requires a session by default. */
 export const Public = () => SetMetadata(IS_PUBLIC, true);
 
@@ -40,7 +43,8 @@ export class AuthGuard implements CanActivate {
     req[REQUEST_USER_KEY] = user;
 
     const required = this.reflector.getAllAndOverride<Permission | undefined>(REQUIRED_PERMISSION, targets);
-    if (!required) return true;
+    const needsCompany = this.reflector.getAllAndOverride<boolean | undefined>(REQUIRE_COMPANY, targets) === true;
+    if (!required && !needsCompany) return true;
 
     const companyHeader = req.headers['x-company-id'];
     let ctx: RequestContext;
@@ -59,7 +63,7 @@ export class AuthGuard implements CanActivate {
       ctx = { userId: user.id, tenantId, companyId: null, permissions: new Set(ALL_PERMISSIONS), platformAdmin: user.platform_admin, tenantWide: true };
     }
     if (twoFactorMissing(user, access)) throw new AppError('TWO_FACTOR_SETUP_REQUIRED', 403);
-    if (!ctx.permissions.has(required)) throw new AppError('FORBIDDEN', 403);
+    if (required && !ctx.permissions.has(required)) throw new AppError('FORBIDDEN', 403);
     req[REQUEST_CONTEXT_KEY] = ctx;
     return true;
   }

@@ -1,6 +1,6 @@
 import { Module, ValidationPipe } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { APP_FILTER, APP_GUARD, APP_PIPE } from '@nestjs/core';
+import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { JwtModule } from '@nestjs/jwt';
 import { AppController } from './app.controller';
@@ -11,6 +11,14 @@ import { MailService } from './auth/mail.service';
 import { RefreshTokens } from './auth/refresh-tokens';
 import { UsersController } from './auth/users.controller';
 import { UsersService } from './auth/users.service';
+import { AuditController } from './audit/audit.controller';
+import { AuditInterceptor } from './audit/audit.interceptor';
+import { AuditService } from './audit/audit.service';
+import { LedgerController } from './ledger/ledger.controller';
+import { LedgerService } from './ledger/ledger.service';
+import { LedgerVerifyService } from './ledger/ledger-verify.service';
+import { EvidenceController } from './storage/evidence.controller';
+import { EvidenceService } from './storage/evidence.service';
 import { DbService } from './db.service';
 import { OrganisationController } from './organisation/organisation.controller';
 import { OrganisationService } from './organisation/organisation.service';
@@ -28,8 +36,8 @@ import { DEFAULT_LIMIT, DEFAULT_TTL_MS } from './throttle';
     }),
     JwtModule.registerAsync({ global: true, useFactory: () => ({ secret: process.env.JWT_SECRET as string }) }),
   ],
-  controllers: [AppController, AuthController, UsersController, OrganisationController],
-  providers: [DbService, OrganisationService, AuthService, UsersService, RefreshTokens, MailService, { provide: APP_GUARD, useClass: ThrottlerGuard }, { provide: APP_GUARD, useClass: AuthGuard }, { provide: APP_FILTER, useClass: ErrorFilter },
+  controllers: [AppController, AuthController, UsersController, OrganisationController, LedgerController, EvidenceController, AuditController],
+  providers: [DbService, OrganisationService, AuthService, UsersService, RefreshTokens, MailService, LedgerService, LedgerVerifyService, EvidenceService, AuditService, { provide: APP_INTERCEPTOR, useClass: AuditInterceptor }, { provide: APP_GUARD, useClass: ThrottlerGuard }, { provide: APP_GUARD, useClass: AuthGuard }, { provide: APP_FILTER, useClass: ErrorFilter },
     { provide: APP_PIPE, useValue: new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }) },],
 })
 export class AppModule {}
