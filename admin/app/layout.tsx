@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
+import SessionProvider from '@/components/SessionProvider';
 import { Provider } from '@/components/ui/provider';
 import './globals.css';
 
@@ -16,7 +17,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang={locale} suppressHydrationWarning>
       <body>
         <NextIntlClientProvider>
-          <Provider>{children}</Provider>
+          <Provider>
+            <SessionProvider>{children}</SessionProvider>
+          </Provider>
         </NextIntlClientProvider>
       </body>
     </html>
