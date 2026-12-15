@@ -2,8 +2,6 @@
 
 Health, Safety and Environment (HSE) management platform. Companies and HSE consultancies keep every HSE condition under control: risk mapping per site and role, training, PPE and tools, offline field audits, corrective actions and law-adaptive obligations (Argentina first). Records are append-only and verifiable.
 
-The 2022 Flutter + Firebase prototype lives on the `legacy-2022` branch.
-
 ## Architecture
 
 | Path | What it is |

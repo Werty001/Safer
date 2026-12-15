@@ -4,7 +4,7 @@ Status: accepted. Date: 2026-12-10.
 
 ## Context
 
-Safer is a multi-company HSE (health, safety, environment) management platform, Argentina first. Field auditors work offline from a phone. Records must be provable (append-only, verifiable). The same team already runs the monorepo `moto_coin_repo`, which solved auth, roles, audit log, storage, notifications, deploy and two Flutter apps, so the new platform reuses its stack and layout. The 2022 Flutter + Firebase prototype is kept only on the `legacy-2022` branch.
+Safer is a multi-company HSE (health, safety, environment) management platform, Argentina first. Field auditors work offline from a phone. Records must be provable (append-only, verifiable). The same team already runs the monorepo `moto_coin_repo`, which solved auth, roles, audit log, storage, notifications, deploy and two Flutter apps, so the new platform reuses its stack and layout.
 
 ## Decisions
 
