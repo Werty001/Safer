@@ -16,6 +16,12 @@ export const ERRORS = {
   FIELD_WORK_DATES_INVALID: 'La fecha de fin prevista no puede ser anterior a la fecha de inicio.',
   FIELD_WORK_CLOSED: 'La obra está cerrada y no se puede modificar.',
   GEOJSON_INVALID: 'La ubicación no es válida. Se espera un punto o un polígono en WGS84.',
+  FIELD_WORK_ALREADY_CLOSED: 'La obra ya está cerrada.',
+  FIELD_WORK_END_BEFORE_START: 'La fecha real de fin no puede ser anterior a la fecha de inicio.',
+  PARENT_AREA_INVALID: 'El sector superior no existe en este establecimiento.',
+  SITE_INVALID: 'El establecimiento indicado no existe en esta empresa.',
+  COMPANY_TAX_ID_DUPLICATE: 'Ya existe una empresa con ese CUIT.',
+  TENANT_SINGLE_COMPANY: 'Una cuenta de tipo empresa solo puede tener una empresa.',
   COMPANY_REQUIRED: 'Indicá la empresa con el encabezado X-Company-Id.',
   // Identity (SF-003).
   INVALID_CREDENTIALS: 'El correo o la contraseña no son correctos.',

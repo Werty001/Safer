@@ -33,3 +33,298 @@ paths:
                   status:
                     type: string
                     enum: [ok]
+  /v1/companies:
+    get:
+      summary: Companies of the caller's tenant
+      operationId: listCompanies
+      tags: [organisation]
+      security: [{ session: [org.view] }]
+      parameters:
+        - { name: include_archived, in: query, schema: { type: boolean } }
+      responses:
+        '200': { description: Companies, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Company' } } } } }
+    post:
+      summary: Create a company (consultancy tenants or platform admin only)
+      operationId: createCompany
+      tags: [organisation]
+      security: [{ session: [org.manage] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/CompanyInput' } } } }
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/Company' } } } }
+        '403': { $ref: '#/components/responses/Error' }
+        '409': { description: COMPANY_TAX_ID_DUPLICATE or TENANT_SINGLE_COMPANY, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /v1/companies/{id}:
+    parameters: [{ $ref: '#/components/parameters/id' }]
+    get:
+      summary: One company of the caller's tenant
+      operationId: getCompany
+      tags: [organisation]
+      security: [{ session: [org.view] }]
+      responses:
+        '200': { description: Company, content: { application/json: { schema: { $ref: '#/components/schemas/Company' } } } }
+        '404': { $ref: '#/components/responses/Error' }
+    patch:
+      summary: Update a company
+      operationId: updateCompany
+      tags: [organisation]
+      security: [{ session: [org.manage] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/CompanyInput' } } } }
+      responses:
+        '200': { description: Updated, content: { application/json: { schema: { $ref: '#/components/schemas/Company' } } } }
+        '404': { $ref: '#/components/responses/Error' }
+  /v1/companies/{id}/sites:
+    parameters: [{ $ref: '#/components/parameters/id' }]
+    get:
+      summary: Sites of a company (the id must be the X-Company-Id)
+      operationId: listSites
+      tags: [organisation]
+      security: [{ session: [org.view] }]
+      parameters:
+        - { name: include_archived, in: query, schema: { type: boolean } }
+      responses:
+        '200': { description: Sites, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Site' } } } } }
+        '400': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+    post:
+      summary: Create a site
+      operationId: createSite
+      tags: [organisation]
+      security: [{ session: [org.manage] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/SiteInput' } } } }
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/Site' } } } }
+        '400': { $ref: '#/components/responses/Error' }
+  /v1/sites/{id}:
+    parameters: [{ $ref: '#/components/parameters/id' }]
+    get:
+      summary: One site
+      operationId: getSite
+      tags: [organisation]
+      security: [{ session: [org.view] }]
+      responses:
+        '200': { description: Site, content: { application/json: { schema: { $ref: '#/components/schemas/Site' } } } }
+        '404': { $ref: '#/components/responses/Error' }
+    patch:
+      summary: Update a site (`null` clears location or boundary)
+      operationId: updateSite
+      tags: [organisation]
+      security: [{ session: [org.manage] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/SiteInput' } } } }
+      responses:
+        '200': { description: Updated, content: { application/json: { schema: { $ref: '#/components/schemas/Site' } } } }
+        '404': { $ref: '#/components/responses/Error' }
+    delete:
+      summary: Archive a site (soft delete)
+      operationId: archiveSite
+      tags: [organisation]
+      security: [{ session: [org.manage] }]
+      responses:
+        '204': { description: Archived }
+        '404': { $ref: '#/components/responses/Error' }
+  /v1/sites/{id}/areas:
+    parameters: [{ $ref: '#/components/parameters/id' }]
+    get:
+      summary: Areas of a site as a nested tree
+      operationId: listAreas
+      tags: [organisation]
+      security: [{ session: [org.view] }]
+      parameters:
+        - { name: include_archived, in: query, schema: { type: boolean } }
+      responses:
+        '200': { description: Tree, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Area' } } } } }
+        '404': { $ref: '#/components/responses/Error' }
+    post:
+      summary: Create an area, optionally under a parent area of the same site
+      operationId: createArea
+      tags: [organisation]
+      security: [{ session: [org.manage] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string }
+                code: { type: string }
+                parent_area_id: { type: string, format: uuid }
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/Area' } } } }
+        '400': { description: PARENT_AREA_INVALID, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /v1/companies/{id}/field-works:
+    parameters: [{ $ref: '#/components/parameters/id' }]
+    get:
+      summary: Field works of a company
+      operationId: listFieldWorks
+      tags: [organisation]
+      security: [{ session: [org.view] }]
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [planned, active, suspended, closed] } }
+        - { name: site_id, in: query, schema: { type: string, format: uuid } }
+        - { name: active_on, in: query, description: Only field works with start_date <= date and (actual_end_date or planned_end_date) >= date, schema: { type: string, format: date } }
+        - { name: bbox, in: query, description: 'minLng,minLat,maxLng,maxLat', schema: { type: string } }
+        - { name: include_archived, in: query, schema: { type: boolean } }
+      responses:
+        '200': { description: Field works, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/FieldWork' } } } } }
+        '400': { $ref: '#/components/responses/Error' }
+    post:
+      summary: Create a field work
+      operationId: createFieldWork
+      tags: [organisation]
+      security: [{ session: [org.manage] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/FieldWorkInput' } } } }
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/FieldWork' } } } }
+        '400': { description: FIELD_WORK_DATES_INVALID, SITE_INVALID or validation, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /v1/field-works/{id}:
+    parameters: [{ $ref: '#/components/parameters/id' }]
+    get:
+      summary: One field work
+      operationId: getFieldWork
+      tags: [organisation]
+      security: [{ session: [org.view] }]
+      responses:
+        '200': { description: Field work, content: { application/json: { schema: { $ref: '#/components/schemas/FieldWork' } } } }
+        '404': { $ref: '#/components/responses/Error' }
+    patch:
+      summary: Update a field work. A closed one only accepts `{status:active}` (reopen, logged).
+      operationId: updateFieldWork
+      tags: [organisation]
+      security: [{ session: [org.manage] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/FieldWorkInput' } } } }
+      responses:
+        '200': { description: Updated, content: { application/json: { schema: { $ref: '#/components/schemas/FieldWork' } } } }
+        '409': { description: FIELD_WORK_CLOSED, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /v1/field-works/{id}/close:
+    parameters: [{ $ref: '#/components/parameters/id' }]
+    post:
+      summary: Close a field work (actual_end_date defaults to today in Buenos Aires)
+      operationId: closeFieldWork
+      tags: [organisation]
+      security: [{ session: [org.manage] }]
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object, properties: { actual_end_date: { type: string, format: date } } }
+      responses:
+        '200': { description: Closed, content: { application/json: { schema: { $ref: '#/components/schemas/FieldWork' } } } }
+        '409': { description: FIELD_WORK_ALREADY_CLOSED, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: header
+      name: X-Company-Id
+      description: Placeholder until SF-003. Company routes carry X-Company-Id (the acting company); the session arrives with SF-003.
+  parameters:
+    id: { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+  responses:
+    Error:
+      description: Error with a stable code and a Spanish message
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+  schemas:
+    Error:
+      type: object
+      required: [statusCode, code, message]
+      properties:
+        statusCode: { type: integer }
+        code: { type: string, example: FIELD_WORK_DATES_INVALID }
+        message: { type: string, description: Spanish text from the catalogue }
+        details: { type: array, items: { type: string }, description: Validation lines for developers }
+    GeoPoint:
+      type: object
+      required: [type, coordinates]
+      properties:
+        type: { type: string, enum: [Point] }
+        coordinates: { type: array, items: { type: number }, minItems: 2, maxItems: 2, description: 'WGS84 [lng, lat]' }
+    GeoPolygon:
+      type: object
+      required: [type, coordinates]
+      properties:
+        type: { type: string, enum: [Polygon] }
+        coordinates: { type: array, items: { type: array, items: { type: array, items: { type: number } } } }
+    Company:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        tenant_id: { type: string, format: uuid }
+        legal_name: { type: string }
+        tax_id: { type: string, description: CUIT }
+        industry_code: { type: [string, 'null'] }
+        country: { type: string }
+        created_at: { type: string, format: date-time }
+        archived_at: { type: [string, 'null'], format: date-time }
+    CompanyInput:
+      type: object
+      properties:
+        legal_name: { type: string }
+        tax_id: { type: string }
+        industry_code: { type: string }
+        country: { type: string, pattern: '^[A-Z]{2}$' }
+    Site:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        company_id: { type: string, format: uuid }
+        name: { type: string }
+        code: { type: [string, 'null'] }
+        address: { type: [string, 'null'] }
+        location: { oneOf: [{ $ref: '#/components/schemas/GeoPoint' }, { type: 'null' }] }
+        boundary: { oneOf: [{ $ref: '#/components/schemas/GeoPolygon' }, { type: 'null' }] }
+        kind: { type: string, enum: [fixed] }
+        created_at: { type: string, format: date-time }
+        archived_at: { type: [string, 'null'], format: date-time }
+    SiteInput:
+      type: object
+      properties:
+        name: { type: string }
+        code: { type: string }
+        address: { type: string }
+        location: { oneOf: [{ $ref: '#/components/schemas/GeoPoint' }, { type: 'null' }] }
+        boundary: { oneOf: [{ $ref: '#/components/schemas/GeoPolygon' }, { type: 'null' }] }
+    Area:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        site_id: { type: string, format: uuid }
+        parent_area_id: { type: [string, 'null'], format: uuid }
+        name: { type: string }
+        code: { type: [string, 'null'] }
+        created_at: { type: string, format: date-time }
+        archived_at: { type: [string, 'null'], format: date-time }
+        children: { type: array, items: { $ref: '#/components/schemas/Area' } }
+    FieldWork:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        company_id: { type: string, format: uuid }
+        site_id: { type: [string, 'null'], format: uuid }
+        name: { type: string }
+        code: { type: [string, 'null'] }
+        description: { type: [string, 'null'] }
+        work_type: { type: [string, 'null'] }
+        address: { type: [string, 'null'] }
+        location: { oneOf: [{ $ref: '#/components/schemas/GeoPoint' }, { type: 'null' }] }
+        boundary: { oneOf: [{ $ref: '#/components/schemas/GeoPolygon' }, { type: 'null' }] }
+        start_date: { type: string, format: date }
+        planned_end_date: { type: string, format: date }
+        actual_end_date: { type: [string, 'null'], format: date }
+        status: { type: string, enum: [planned, active, suspended, closed] }
+        contractor_company_id: { type: [string, 'null'], format: uuid }
+        created_at: { type: string, format: date-time }
+        archived_at: { type: [string, 'null'], format: date-time }
+    FieldWorkInput:
+      type: object
+      properties:
+        name: { type: string }
+        code: { type: string }
+        description: { type: string }
+        work_type: { type: string }
+        address: { type: string }
+        site_id: { type: [string, 'null'], format: uuid }
+        location: { oneOf: [{ $ref: '#/components/schemas/GeoPoint' }, { type: 'null' }] }
+        boundary: { oneOf: [{ $ref: '#/components/schemas/GeoPolygon' }, { type: 'null' }] }
+        start_date: { type: string, format: date }
+        planned_end_date: { type: string, format: date }
+        status: { type: string, enum: [planned, active, suspended], description: 'On create only planned or active' }

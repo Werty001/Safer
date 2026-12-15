@@ -19,6 +19,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Generated worker files copied from maplibre-gl.
+    "public/maplibre/**",
   ]),
 ]);
 

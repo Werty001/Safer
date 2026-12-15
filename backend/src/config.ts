@@ -1,6 +1,7 @@
 export const LOCAL_DEV_JWT_SECRET = 'local-dev-only-not-for-production-use!!';
 
-export const CORS_ALLOWED_HEADERS = ['Content-Type', 'Authorization', 'X-CSRF-Token', 'X-Step-Up'];
+/** X-Company-Id is the acting company (SF-002, SF-003). X-Tenant-Id is only read by the development auth stub. */
+export const CORS_ALLOWED_HEADERS = ['Content-Type', 'Authorization', 'X-CSRF-Token', 'X-Step-Up', 'X-Company-Id', 'X-Tenant-Id'];
 
 /** Problems with the runtime environment. Empty when the process may start. */
 export function configIssues(env: NodeJS.ProcessEnv = process.env): string[] {
@@ -8,6 +9,7 @@ export function configIssues(env: NodeJS.ProcessEnv = process.env): string[] {
   const prod = env.NODE_ENV === 'production';
   if (!env.DATABASE_URL?.trim()) issues.push('DATABASE_URL is not set.');
   if (prod) {
+    if (env.AUTH_STUB === 'true') issues.push('AUTH_STUB must not be enabled in production.');
     if (!env.CORS_ORIGINS?.trim()) issues.push('CORS_ORIGINS is required in production (the admin origin).');
     if (env.JWT_SECRET === LOCAL_DEV_JWT_SECRET) issues.push('JWT_SECRET is the local development placeholder. Generate one with: openssl rand -base64 48');
     if (env.JWT_SECRET !== undefined && env.JWT_SECRET.length < 32) issues.push('JWT_SECRET must be at least 32 characters in production.');
