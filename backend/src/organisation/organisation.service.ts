@@ -47,6 +47,9 @@ export function nestAreas(rows: any[]): AreaNode[] {
   return roots;
 }
 
+/** Someone who is not a tenant administrator sees only the company they act in. */
+const ownOnly = (ctx: RequestContext): string | null => (ctx.tenantWide ? null : ctx.companyId);
+
 @Injectable()
 export class OrganisationService {
   private readonly logger = new Logger('Organisation');
@@ -72,8 +75,8 @@ export class OrganisationService {
   listCompanies(ctx: RequestContext, includeArchived = false) {
     return this.db.withContext({ tenantId: ctx.tenantId }, async (c) => {
       const { rows } = await c.query(
-        `SELECT ${COMPANY_COLUMNS} FROM companies WHERE tenant_id = $1 ${includeArchived ? '' : 'AND archived_at IS NULL'} ORDER BY legal_name`,
-        [ctx.tenantId],
+        `SELECT ${COMPANY_COLUMNS} FROM companies WHERE tenant_id = $1 AND ($2::uuid IS NULL OR id = $2) ${includeArchived ? '' : 'AND archived_at IS NULL'} ORDER BY legal_name`,
+        [ctx.tenantId, ownOnly(ctx)],
       );
       return rows;
     });
@@ -81,9 +84,7 @@ export class OrganisationService {
 
   async getCompany(ctx: RequestContext, id: string) {
     return this.db.withContext({ tenantId: ctx.tenantId }, async (c) => {
-      const { rows } = await c.query(`SELECT ${COMPANY_COLUMNS} FROM companies WHERE id = $1 AND tenant_id = $2`, [id, ctx.tenantId]);
-      if (!rows[0]) throw new NotFoundException();
-      return rows[0];
+      return this.getCompanyIn(c, ctx, id);
     });
   }
 
@@ -107,6 +108,7 @@ export class OrganisationService {
       const set = buildSet(dto as unknown as Record<string, unknown>, ['legal_name', 'tax_id', 'industry_code', 'country'], 3);
       if (!set.sql) return this.getCompanyIn(c, ctx, id);
       try {
+        await this.getCompanyIn(c, ctx, id); // a person who is not a tenant administrator can only change their own company
         const { rows } = await c.query(`UPDATE companies SET ${set.sql} WHERE id = $1 AND tenant_id = $2 RETURNING ${COMPANY_COLUMNS}`, [id, ctx.tenantId, ...set.values]);
         if (!rows[0]) throw new NotFoundException();
         return rows[0];
@@ -117,7 +119,7 @@ export class OrganisationService {
   }
 
   private async getCompanyIn(c: PoolClient, ctx: RequestContext, id: string) {
-    const { rows } = await c.query(`SELECT ${COMPANY_COLUMNS} FROM companies WHERE id = $1 AND tenant_id = $2`, [id, ctx.tenantId]);
+    const { rows } = await c.query(`SELECT ${COMPANY_COLUMNS} FROM companies WHERE id = $1 AND tenant_id = $2 AND ($3::uuid IS NULL OR id = $3)`, [id, ctx.tenantId, ownOnly(ctx)]);
     if (!rows[0]) throw new NotFoundException();
     return rows[0];
   }
@@ -125,6 +127,7 @@ export class OrganisationService {
   /** Whether the caller's tenant may create companies: consultancies, or a platform admin. */
   async canCreateCompany(ctx: RequestContext): Promise<boolean> {
     if (ctx.platformAdmin) return true;
+    if (!ctx.tenantWide) return false;
     const { rows } = await this.db.query('SELECT kind FROM tenants WHERE id = $1', [ctx.tenantId]);
     return rows[0]?.kind === 'consultancy';
   }

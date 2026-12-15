@@ -102,6 +102,96 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Todavía no hay nada para mostrar.'**
   String get homeEmpty;
+
+  /// Heading of the sign-in screen.
+  ///
+  /// In es, this message translates to:
+  /// **'Iniciar sesión'**
+  String get signInTitle;
+
+  /// Label of the e-mail field.
+  ///
+  /// In es, this message translates to:
+  /// **'Correo electrónico'**
+  String get signInEmail;
+
+  /// Label of the password field.
+  ///
+  /// In es, this message translates to:
+  /// **'Contraseña'**
+  String get signInPassword;
+
+  /// Label of the second-factor code field.
+  ///
+  /// In es, this message translates to:
+  /// **'Código de verificación'**
+  String get signInCode;
+
+  /// Help under the second-factor code field.
+  ///
+  /// In es, this message translates to:
+  /// **'Seis dígitos de tu aplicación de autenticación, o un código de recuperación.'**
+  String get signInCodeHelp;
+
+  /// Sign-in button.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresar'**
+  String get signInSubmit;
+
+  /// Shown when sign-in fails because the phone is offline.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay conexión. Conectate para iniciar sesión.'**
+  String get signInOffline;
+
+  /// Sign-out button.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrar sesión'**
+  String get signOut;
+
+  /// Title of the company picker.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegí una empresa'**
+  String get companyPickerTitle;
+
+  /// Help text of the company picker.
+  ///
+  /// In es, this message translates to:
+  /// **'Tenés acceso a más de una empresa. Elegí con cuál querés trabajar.'**
+  String get companyPickerHelp;
+
+  /// Greeting on the home screen.
+  ///
+  /// In es, this message translates to:
+  /// **'Hola, {name}'**
+  String homeGreeting(String name);
+
+  /// Company and role of the person on the home screen.
+  ///
+  /// In es, this message translates to:
+  /// **'{company} · {role}'**
+  String homeCompany(String company, String role);
+
+  /// Shown when the person has no company.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no tenés acceso a ninguna empresa. Pedile a un administrador que te invite.'**
+  String get homeNoCompany;
+
+  /// Shown when the app opened offline.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión: trabajás con la última sesión guardada.'**
+  String get homeOffline;
+
+  /// Button that returns to the company picker.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar de empresa'**
+  String get homeSwitchCompany;
 }
 
 class _AppLocalizationsDelegate

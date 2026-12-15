@@ -64,6 +64,74 @@ erDiagram
         uuid contractor_company_id "FK in SF-005"
         timestamptz archived_at
     }
+
+    users {
+        uuid id PK
+        citext email UK "lower case"
+        text password_hash "null until the invitation is accepted"
+        text display_name
+        text status "invited | active | disabled"
+        boolean platform_admin
+        text totp_secret_enc "AES-256-GCM"
+        timestamptz totp_enabled_at
+        text[] recovery_codes_hash
+        timestamptz password_changed_at "ends older sessions"
+    }
+    roles {
+        text id PK "slug; r_xxxx for custom roles"
+        uuid tenant_id FK "null = system role"
+        text name
+        text[] permissions
+        boolean is_system
+    }
+    memberships {
+        uuid user_id PK
+        uuid company_id PK
+        text role_id FK
+        uuid employee_id "FK in SF-008"
+        uuid contractor_company_id "FK in SF-005"
+    }
+    tenant_admins {
+        uuid user_id PK
+        uuid tenant_id PK
+    }
+    refresh_tokens {
+        uuid id PK
+        uuid user_id FK
+        uuid family_id
+        text token_hash UK "sha256"
+        text kind "browser | app"
+        timestamptz expires_at
+        timestamptz used_at
+        timestamptz revoked_at
+    }
+    auth_links {
+        uuid id PK
+        uuid user_id FK
+        text kind "invite | reset"
+        text token_hash UK
+        timestamptz expires_at
+        timestamptz used_at
+    }
+    identity_events {
+        bigint id PK
+        uuid actor_user_id FK
+        uuid company_id FK
+        text action
+        uuid subject_user_id FK
+        jsonb before
+        jsonb after
+    }
+    users ||--o{ memberships : "has roles"
+    companies ||--o{ memberships : "has people"
+    roles ||--o{ memberships : "grants"
+    tenants ||--o{ roles : "custom roles"
+    tenants ||--o{ tenant_admins : "administered by"
+    users ||--o{ tenant_admins : ""
+    users ||--o{ refresh_tokens : "sessions"
+    users ||--o{ auth_links : "invite / reset"
 ```
 
 `schema_migrations` is created by `db/migrate.mjs`. Row-level security (`app.tenant_id`, `app.company_id`, role `safer_app`) applies to `companies`, `sites`, `areas` and `field_works`: see [ADR 0002](adr/0002-tenancy.md).
+
+The identity tables (`users`, `roles`, `memberships`, `tenant_admins`, `refresh_tokens`, `auth_links`, `identity_events`) have no row-level security and `safer_app` has no grant on them: only the auth layer reads them, always filtering by user or company. See [ADR 0003](adr/0003-authentication.md).

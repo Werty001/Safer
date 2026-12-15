@@ -1,5 +1,5 @@
-import OrgShell from './OrgShell';
+import PanelShell from './PanelShell';
 
 export default function PanelLayout({ children }: { children: React.ReactNode }) {
-  return <OrgShell>{children}</OrgShell>;
+  return <PanelShell>{children}</PanelShell>;
 }
