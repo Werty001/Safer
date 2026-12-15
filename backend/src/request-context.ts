@@ -13,6 +13,10 @@ export type RequestContext = {
   platformAdmin: boolean;
   /** Tenant or platform administrator: may see every company of the tenant. Everyone else sees only their acting company. */
   tenantWide: boolean;
+  /** The system or custom role held in the acting company; null for tenant and platform administrators. */
+  roleId: string | null;
+  /** The contractor company the person belongs to (a `contractor_admin`), or null. */
+  contractorCompanyId: string | null;
 };
 
 /** The signed-in person, on every route that is not public. */

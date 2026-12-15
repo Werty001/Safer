@@ -16,6 +16,7 @@ export type Access = {
   source: MembershipSource;
   /** When the role was given; the second-factor grace period counts from here. */
   since: Date;
+  contractorCompanyId: string | null;
 };
 
 export const TENANT_ADMIN_ROLE = { id: 'tenant_admin', name: 'Administrador de la cuenta' };
@@ -30,6 +31,7 @@ const adminAccess = (row: any, source: MembershipSource): Access => ({
   permissions: [...ALL_PERMISSIONS],
   source,
   since: row.since,
+  contractorCompanyId: null,
 });
 
 /**
@@ -53,7 +55,7 @@ export async function listAccess(db: Queryable, user: { id: string; platform_adm
   );
   for (const r of admin.rows) out.set(r.company_id, adminAccess(r, 'tenant_admin'));
   const members = await db.query(
-    `SELECT c.id AS company_id, c.legal_name AS company_name, c.tenant_id, r.id AS role_id, r.name AS role_name, r.permissions, m.created_at AS since
+    `SELECT c.id AS company_id, c.legal_name AS company_name, c.tenant_id, r.id AS role_id, r.name AS role_name, r.permissions, m.created_at AS since, m.contractor_company_id
      FROM memberships m JOIN companies c ON c.id = m.company_id AND c.archived_at IS NULL JOIN roles r ON r.id = m.role_id
      WHERE m.user_id = $1 ORDER BY c.legal_name`,
     [user.id],
@@ -69,6 +71,7 @@ export async function listAccess(db: Queryable, user: { id: string; platform_adm
       permissions: r.permissions,
       source: 'membership',
       since: r.since,
+      contractorCompanyId: r.contractor_company_id,
     });
   }
   return [...out.values()];
@@ -83,12 +86,12 @@ export async function accessIn(db: Queryable, user: { id: string; platform_admin
   const admin = await db.query('SELECT created_at FROM tenant_admins WHERE user_id = $1 AND tenant_id = $2', [user.id, c.tenant_id]);
   if (admin.rows[0]) return adminAccess({ ...c, since: admin.rows[0].created_at }, 'tenant_admin');
   const member = await db.query(
-    'SELECT r.id AS role_id, r.name AS role_name, r.permissions, m.created_at AS since FROM memberships m JOIN roles r ON r.id = m.role_id WHERE m.user_id = $1 AND m.company_id = $2',
+    'SELECT r.id AS role_id, r.name AS role_name, r.permissions, m.created_at AS since, m.contractor_company_id FROM memberships m JOIN roles r ON r.id = m.role_id WHERE m.user_id = $1 AND m.company_id = $2',
     [user.id, companyId],
   );
   const m = member.rows[0];
   if (!m) return null;
-  return { companyId, companyName: c.company_name, tenantId: c.tenant_id, roleId: m.role_id, roleName: m.role_name, permissions: m.permissions, source: 'membership', since: m.since };
+  return { companyId, companyName: c.company_name, tenantId: c.tenant_id, roleId: m.role_id, roleName: m.role_name, permissions: m.permissions, source: 'membership', since: m.since, contractorCompanyId: m.contractor_company_id };
 }
 
 /** The tenant a tenant-level request acts for: the requested one when the user administers it, or their only one. */

@@ -26,6 +26,8 @@ export const ERRORS = {
   // Identity (SF-003).
   INVALID_CREDENTIALS: 'El correo o la contraseña no son correctos.',
   ROLE_IS_SYSTEM: 'Los roles del sistema no se pueden editar ni eliminar.',
+  CONTRACTOR_TAX_ID_DUPLICATE: 'Ya existe un contratista con ese CUIT.',
+  CONTRACTOR_STATUS_UNCHANGED: 'El contratista ya tiene ese estado.',
   REASON_REQUIRED: 'Indicá el motivo del cambio.',
   RECORD_NOT_FOUND: 'El registro no existe.',
   RECORD_EXISTS: 'El registro ya existe.',

@@ -178,3 +178,25 @@ erDiagram
 ```
 
 `record_events`, `evidence_files` and `audit_events` refuse UPDATE, DELETE and TRUNCATE through triggers, for every role. `record_events`, `ledger_heads` and `evidence_files` are under row-level security; `audit_events` is only read and written through the owner connection. See [ADR 0004](adr/0004-provable-records.md).
+
+## Contractors (SF-005)
+
+```mermaid
+erDiagram
+    companies ||--o{ contractor_companies : "hosts"
+    contractor_companies ||--o{ field_works : "executes"
+    contractor_companies ||--o{ memberships : "contractor_admin people"
+    contractor_companies {
+        uuid id PK
+        uuid company_id FK "the host"
+        text legal_name
+        text tax_id "unique per host"
+        text art_insurer
+        text art_policy_number
+        date art_policy_valid_until
+        text status "pending approved blocked"
+        timestamptz archived_at
+    }
+```
+
+`contractor_companies` is under row-level security (company scope). Approving and blocking are ledger events of the entity `contractor`. `employees.contractor_company_id` arrives with SF-008.

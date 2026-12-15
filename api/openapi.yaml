@@ -447,6 +447,80 @@ paths:
         - { name: before, in: query, schema: { type: integer } }
       responses:
         '200': { description: A page, content: { application/json: { schema: { $ref: '#/components/schemas/AuditPage' } } } }
+  /v1/companies/{id}/contractors:
+    parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+    get:
+      summary: Contractor companies of the host company
+      description: A contractor administrator gets only their own contractor.
+      operationId: listContractors
+      tags: [contractors]
+      security: [{ session: [contractors.view] }]
+      parameters: [{ name: include_archived, in: query, schema: { type: boolean } }]
+      responses:
+        '200': { description: Contractors, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Contractor' } } } } }
+    post:
+      summary: Create a contractor company (status pending)
+      operationId: createContractor
+      tags: [contractors]
+      security: [{ session: [contractors.manage] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ContractorInput' } } } }
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/Contractor' } } } }
+        '409': { description: CONTRACTOR_TAX_ID_DUPLICATE }
+  /v1/contractors/{id}:
+    parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+    get:
+      summary: One contractor company
+      operationId: getContractor
+      tags: [contractors]
+      security: [{ session: [contractors.view] }]
+      responses:
+        '200': { description: The contractor, content: { application/json: { schema: { $ref: '#/components/schemas/Contractor' } } } }
+        '404': { description: Not found or not yours }
+    patch:
+      summary: Edit a contractor company
+      operationId: updateContractor
+      tags: [contractors]
+      security: [{ session: [contractors.manage] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ContractorInput' } } } }
+      responses:
+        '200': { description: Updated, content: { application/json: { schema: { $ref: '#/components/schemas/Contractor' } } } }
+  /v1/contractors/{id}/approve:
+    parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+    post:
+      summary: Approve a contractor (ledger event)
+      operationId: approveContractor
+      tags: [contractors]
+      security: [{ session: [contractors.manage] }]
+      requestBody: { content: { application/json: { schema: { type: object, properties: { reason: { type: string } } } } } }
+      responses:
+        '201': { description: Approved, content: { application/json: { schema: { $ref: '#/components/schemas/Contractor' } } } }
+        '409': { description: CONTRACTOR_STATUS_UNCHANGED }
+  /v1/contractors/{id}/block:
+    parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+    post:
+      summary: Block a contractor (reason required, ledger event)
+      description: A blocked contractor's workers show as not authorised in every readiness view.
+      operationId: blockContractor
+      tags: [contractors]
+      security: [{ session: [contractors.manage] }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [reason], properties: { reason: { type: string } } } } } }
+      responses:
+        '201': { description: Blocked, content: { application/json: { schema: { $ref: '#/components/schemas/Contractor' } } } }
+        '400': { description: REASON_REQUIRED }
+        '409': { description: CONTRACTOR_STATUS_UNCHANGED }
+  /v1/contractors/{id}/invite-admin:
+    parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+    post:
+      summary: Invite the person who manages the contractor's own people
+      description: Gives the contractor_admin role in the host company, tied to this contractor.
+      operationId: inviteContractorAdmin
+      tags: [contractors]
+      security: [{ session: [contractors.manage] }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [email, display_name], properties: { email: { type: string, format: email }, display_name: { type: string } } } } } }
+      responses:
+        '201': { description: Invited }
+        '409': { description: MEMBERSHIP_EXISTS }
 components:
   securitySchemes:
     session:
@@ -636,6 +710,30 @@ components:
       properties:
         items: { type: array, items: { type: object } }
         next_before: { type: [integer, 'null'] }
+    Contractor:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        company_id: { type: string, format: uuid }
+        legal_name: { type: string }
+        tax_id: { type: string }
+        contact_email: { type: [string, 'null'] }
+        art_insurer: { type: [string, 'null'] }
+        art_policy_number: { type: [string, 'null'] }
+        art_policy_valid_until: { type: [string, 'null'], format: date }
+        art_status: { type: string, enum: [valid, expired, missing] }
+        status: { type: string, enum: [pending, approved, blocked] }
+        created_at: { type: string, format: date-time }
+        archived_at: { type: [string, 'null'], format: date-time }
+    ContractorInput:
+      type: object
+      properties:
+        legal_name: { type: string }
+        tax_id: { type: string }
+        contact_email: { type: string, format: email }
+        art_insurer: { type: string }
+        art_policy_number: { type: string }
+        art_policy_valid_until: { type: string, format: date }
     PermissionInfo:
       type: object
       properties:
