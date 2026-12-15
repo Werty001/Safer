@@ -13,7 +13,7 @@ export class ApiError extends Error {
 }
 
 /** What the browser holds about the sign-in: the CSRF token (memory only) and the acting company. */
-export const sessionStore = { csrf: '', companyId: '', userId: '' };
+export const sessionStore = { csrf: '', companyId: '', tenantId: '', userId: '' };
 
 export async function api<T>(
   path: string,
@@ -26,7 +26,7 @@ export async function api<T>(
     credentials: 'include',
     headers: {
       ...(sessionStore.csrf ? { 'X-CSRF-Token': sessionStore.csrf } : {}),
-      ...(sessionStore.companyId ? { 'X-Company-Id': sessionStore.companyId } : {}),
+      ...(sessionStore.companyId ? { 'X-Company-Id': sessionStore.companyId } : sessionStore.tenantId ? { 'X-Tenant-Id': sessionStore.tenantId } : {}),
       ...(options.headers ?? {}),
       ...(options.form ? {} : { 'Content-Type': 'application/json' }),
     },
