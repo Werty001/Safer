@@ -11,9 +11,8 @@ import {
   Patch,
   Post,
   Query,
-  UseGuards,
 } from '@nestjs/common';
-import { AuthStubGuard, RequirePermission } from '../permission.guard';
+import { RequirePermission } from '../auth/auth.guard';
 import { Ctx } from '../request-context';
 import type { RequestContext } from '../request-context';
 import {
@@ -34,7 +33,6 @@ import { OrganisationService } from './organisation.service';
 const uuid = () => new ParseUUIDPipe({ exceptionFactory: () => new NotFoundException() });
 
 @Controller('v1')
-@UseGuards(AuthStubGuard)
 export class OrganisationController {
   constructor(private readonly org: OrganisationService) {}
 

@@ -9,7 +9,7 @@ import Field from '@/components/Field';
 import Loading from '@/components/Loading';
 import PageHeader from '@/components/PageHeader';
 import StatusBadge from '@/components/StatusBadge';
-import { useOrg } from '../../OrgShell';
+import { useOrg } from '../../PanelShell';
 import { type GeoPoint, type GeoPolygon, type Site, orgApi } from '@/lib/org';
 
 const GeoMap = dynamic(() => import('@/components/GeoMap'), { ssr: false });

@@ -1,7 +1,84 @@
 {
   "@@locale": "es",
   "appTitle": "Safer",
-  "@appTitle": { "description": "Name of the app, shown in the app bar and the task switcher." },
+  "@appTitle": {
+    "description": "Name of the app, shown in the app bar and the task switcher."
+  },
   "homeEmpty": "Todavía no hay nada para mostrar.",
-  "@homeEmpty": { "description": "Placeholder text on the empty home screen." }
+  "@homeEmpty": {
+    "description": "Placeholder text on the empty home screen."
+  },
+  "signInTitle": "Iniciar sesión",
+  "@signInTitle": {
+    "description": "Heading of the sign-in screen."
+  },
+  "signInEmail": "Correo electrónico",
+  "@signInEmail": {
+    "description": "Label of the e-mail field."
+  },
+  "signInPassword": "Contraseña",
+  "@signInPassword": {
+    "description": "Label of the password field."
+  },
+  "signInCode": "Código de verificación",
+  "@signInCode": {
+    "description": "Label of the second-factor code field."
+  },
+  "signInCodeHelp": "Seis dígitos de tu aplicación de autenticación, o un código de recuperación.",
+  "@signInCodeHelp": {
+    "description": "Help under the second-factor code field."
+  },
+  "signInSubmit": "Ingresar",
+  "@signInSubmit": {
+    "description": "Sign-in button."
+  },
+  "signInOffline": "No hay conexión. Conectate para iniciar sesión.",
+  "@signInOffline": {
+    "description": "Shown when sign-in fails because the phone is offline."
+  },
+  "signOut": "Cerrar sesión",
+  "@signOut": {
+    "description": "Sign-out button."
+  },
+  "companyPickerTitle": "Elegí una empresa",
+  "@companyPickerTitle": {
+    "description": "Title of the company picker."
+  },
+  "companyPickerHelp": "Tenés acceso a más de una empresa. Elegí con cuál querés trabajar.",
+  "@companyPickerHelp": {
+    "description": "Help text of the company picker."
+  },
+  "homeGreeting": "Hola, {name}",
+  "@homeGreeting": {
+    "description": "Greeting on the home screen.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeCompany": "{company} · {role}",
+  "@homeCompany": {
+    "description": "Company and role of the person on the home screen.",
+    "placeholders": {
+      "company": {
+        "type": "String"
+      },
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNoCompany": "Todavía no tenés acceso a ninguna empresa. Pedile a un administrador que te invite.",
+  "@homeNoCompany": {
+    "description": "Shown when the person has no company."
+  },
+  "homeOffline": "Sin conexión: trabajás con la última sesión guardada.",
+  "@homeOffline": {
+    "description": "Shown when the app opened offline."
+  },
+  "homeSwitchCompany": "Cambiar de empresa",
+  "@homeSwitchCompany": {
+    "description": "Button that returns to the company picker."
+  }
 }
