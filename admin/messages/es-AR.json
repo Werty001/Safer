@@ -145,6 +145,10 @@
     "twoFactorRequiredTitle": "Tu rol exige verificación en dos pasos",
     "twoFactorRequiredText": "Activala para seguir usando Safer.",
     "twoFactorRequiredAction": "Configurar ahora",
+    "navCompanies": "Empresas",
+    "navAccounts": "Cuentas",
+    "noCompaniesAdmin": "Todavía no hay empresas. Creá la primera desde Empresas.",
+    "noCompaniesPlatform": "Todavía no hay cuentas. Creá la primera desde Cuentas.",
     "navContractors": "Contratistas",
     "navOwnContractor": "Mi empresa"
   },
@@ -204,6 +208,52 @@
     "readOnly": "Los roles del sistema no se pueden modificar.",
     "save": "Guardar rol",
     "close": "Cerrar"
+  },
+  "companies": {
+    "title": "Empresas",
+    "description": "Las empresas de tu cuenta. Cada una tiene sus propios establecimientos, personas y registros.",
+    "new": "Nueva empresa",
+    "edit": "Editar",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "legalName": "Razón social",
+    "taxId": "CUIT",
+    "industry": "Rubro",
+    "country": "País",
+    "created": "Empresa creada.",
+    "saved": "Cambios guardados.",
+    "empty": "Todavía no hay empresas.",
+    "readOnly": "Solo los administradores de la cuenta pueden crear o editar empresas.",
+    "archived": "Archivada"
+  },
+  "accounts": {
+    "title": "Cuentas",
+    "description": "Cada cuenta es una empresa o una consultora que usa Safer.",
+    "new": "Nueva cuenta",
+    "kind": "Tipo",
+    "kinds": {
+      "company": "Empresa",
+      "consultancy": "Consultora"
+    },
+    "name": "Nombre de la cuenta",
+    "companyName": "Razón social de la empresa",
+    "taxId": "CUIT de la empresa",
+    "adminName": "Nombre del administrador",
+    "adminEmail": "Correo del administrador",
+    "companies": "Empresas",
+    "admins": "Administradores",
+    "status": "Estado",
+    "statuses": {
+      "active": "Activa",
+      "suspended": "Suspendida"
+    },
+    "create": "Crear y enviar invitación",
+    "cancel": "Cancelar",
+    "created": "Cuenta creada. Enviamos la invitación a {email}.",
+    "createdExisting": "Cuenta creada. {email} ya tenía acceso.",
+    "empty": "Todavía no hay cuentas.",
+    "needTwoFactor": "Activá la verificación en dos pasos en Seguridad para administrar cuentas.",
+    "platformOnly": "Solo los administradores de la plataforma gestionan cuentas."
   },
   "contractors": {
     "title": "Contratistas",

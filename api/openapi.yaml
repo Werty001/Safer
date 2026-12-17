@@ -521,6 +521,42 @@ paths:
       responses:
         '201': { description: Invited }
         '409': { description: MEMBERSHIP_EXISTS }
+  /v1/accounts:
+    get:
+      summary: Accounts (companies and consultancies that use Safer)
+      description: Platform administrators with a second factor only.
+      operationId: listAccounts
+      tags: [accounts]
+      security: [{ session: [] }]
+      responses:
+        '200': { description: Accounts, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Account' } } } } }
+        '403': { description: FORBIDDEN or TWO_FACTOR_SETUP_REQUIRED }
+    post:
+      summary: Create an account and invite its first administrator
+      description: An account of kind `company` also creates its single company (`company` is required then).
+      operationId: createAccount
+      tags: [accounts]
+      security: [{ session: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [kind, name, admin_email, admin_name]
+              properties:
+                kind: { type: string, enum: [company, consultancy] }
+                name: { type: string }
+                country: { type: string, example: AR }
+                admin_email: { type: string, format: email }
+                admin_name: { type: string }
+                company:
+                  type: object
+                  required: [legal_name, tax_id]
+                  properties: { legal_name: { type: string }, tax_id: { type: string }, industry_code: { type: string } }
+      responses:
+        '201': { description: Created }
+        '403': { description: FORBIDDEN or TWO_FACTOR_SETUP_REQUIRED }
 components:
   securitySchemes:
     session:
@@ -673,6 +709,7 @@ components:
         user: { type: object, properties: { id: { type: string, format: uuid }, email: { type: string }, display_name: { type: string }, locale: { type: string }, platform_admin: { type: boolean } } }
         two_factor: { type: object, properties: { enabled: { type: boolean }, required: { type: boolean } } }
         memberships: { type: array, items: { $ref: '#/components/schemas/Membership' } }
+        tenants: { type: array, description: Accounts the person administers (also when they have no company yet), items: { type: object, properties: { id: { type: string }, kind: { type: string }, name: { type: string } } } }
     SessionResponse:
       allOf:
         - $ref: '#/components/schemas/Me'
@@ -734,6 +771,17 @@ components:
         art_insurer: { type: string }
         art_policy_number: { type: string }
         art_policy_valid_until: { type: string, format: date }
+    Account:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        kind: { type: string, enum: [company, consultancy] }
+        name: { type: string }
+        country: { type: string }
+        status: { type: string, enum: [active, suspended] }
+        created_at: { type: string, format: date-time }
+        companies: { type: integer }
+        admins: { type: array, items: { type: object, properties: { user_id: { type: string }, email: { type: string }, display_name: { type: string }, status: { type: string } } } }
     PermissionInfo:
       type: object
       properties:

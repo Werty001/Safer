@@ -37,6 +37,7 @@ export default function SessionProvider({ children }: { children: React.ReactNod
   const apply = useCallback((me: Me) => {
     const companyId = pickCompany(me, window.localStorage.getItem(COMPANY_KEY) ?? '');
     sessionStore.companyId = companyId;
+    sessionStore.tenantId = companyId ? '' : (me.tenants[0]?.id ?? '');
     setState({ status: 'in', me, companyId });
   }, []);
 

@@ -90,9 +90,12 @@ export class AuthService {
     const u = rows[0];
     if (!u) throw new AppError('UNAUTHORIZED', 401);
     const access = await listAccess(this.db, u);
+    const tenants = await this.db.query('SELECT t.id, t.kind, t.name FROM tenant_admins ta JOIN tenants t ON t.id = ta.tenant_id WHERE ta.user_id = $1 ORDER BY t.name', [u.id]);
     return {
       user: { id: u.id, email: u.email, display_name: u.display_name, locale: u.locale, platform_admin: u.platform_admin },
       two_factor: { enabled: u.totp_enabled_at !== null, required: twoFactorRequiredFor(u, access) },
+      /** Accounts the person administers, also when they have no company yet. */
+      tenants: tenants.rows,
       memberships: access.map((a) => ({
         company_id: a.companyId,
         company_name: a.companyName,

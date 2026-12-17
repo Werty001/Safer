@@ -2,7 +2,7 @@
 
 import { Alert, Box, Button, Flex, Heading, Link, Text } from '@chakra-ui/react';
 import NextLink from 'next/link';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useEffect } from 'react';
 import Loading from '@/components/Loading';
@@ -20,6 +20,7 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
   const t = useTranslations('shell');
   const { status, me, companyId, setCompanyId, signOut, can } = useSession();
   const router = useRouter();
+  const pathname = usePathname();
 
   useEffect(() => {
     if (status === 'out') router.replace('/');
@@ -32,6 +33,16 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
     <>
       <Flex align="center" gap="4" wrap="wrap" px="6" py="3" borderBottomWidth="1px" bg="bg.subtle">
         <Heading size="md">{t('appName')}</Heading>
+        {(me.memberships.length > 0 || me.tenants.length > 0) && (
+          <Link asChild>
+            <NextLink href="/organizacion/empresas">{t('navCompanies')}</NextLink>
+          </Link>
+        )}
+        {me.user.platform_admin && (
+          <Link asChild>
+            <NextLink href="/plataforma/cuentas">{t('navAccounts')}</NextLink>
+          </Link>
+        )}
         <Link asChild>
           <NextLink href="/organizacion/establecimientos">{t('navSites')}</NextLink>
         </Link>
@@ -89,7 +100,11 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
             </Alert.Content>
           </Alert.Root>
         )}
-        {companyId ? <div key={companyId}>{children}</div> : <Text>{t('noCompanies')}</Text>}
+        {companyId || pathname.startsWith('/organizacion/empresas') || pathname.startsWith('/plataforma') ? (
+          <div key={companyId}>{children}</div>
+        ) : (
+          <Text>{me.user.platform_admin ? t('noCompaniesPlatform') : me.tenants.length > 0 ? t('noCompaniesAdmin') : t('noCompanies')}</Text>
+        )}
       </Box>
     </>
   );

@@ -13,6 +13,8 @@ import { UsersController } from './auth/users.controller';
 import { UsersService } from './auth/users.service';
 import { ContractorsController } from './contractors/contractors.controller';
 import { ContractorsService } from './contractors/contractors.service';
+import { AccountsController } from './accounts/accounts.controller';
+import { AccountsService } from './accounts/accounts.service';
 import { AuditController } from './audit/audit.controller';
 import { AuditInterceptor } from './audit/audit.interceptor';
 import { AuditService } from './audit/audit.service';
@@ -38,8 +40,8 @@ import { DEFAULT_LIMIT, DEFAULT_TTL_MS } from './throttle';
     }),
     JwtModule.registerAsync({ global: true, useFactory: () => ({ secret: process.env.JWT_SECRET as string }) }),
   ],
-  controllers: [AppController, AuthController, UsersController, OrganisationController, ContractorsController, LedgerController, EvidenceController, AuditController],
-  providers: [DbService, OrganisationService, AuthService, UsersService, RefreshTokens, MailService, ContractorsService, LedgerService, LedgerVerifyService, EvidenceService, AuditService, { provide: APP_INTERCEPTOR, useClass: AuditInterceptor }, { provide: APP_GUARD, useClass: ThrottlerGuard }, { provide: APP_GUARD, useClass: AuthGuard }, { provide: APP_FILTER, useClass: ErrorFilter },
+  controllers: [AppController, AuthController, UsersController, OrganisationController, AccountsController, ContractorsController, LedgerController, EvidenceController, AuditController],
+  providers: [DbService, OrganisationService, AuthService, UsersService, RefreshTokens, MailService, AccountsService, ContractorsService, LedgerService, LedgerVerifyService, EvidenceService, AuditService, { provide: APP_INTERCEPTOR, useClass: AuditInterceptor }, { provide: APP_GUARD, useClass: ThrottlerGuard }, { provide: APP_GUARD, useClass: AuthGuard }, { provide: APP_FILTER, useClass: ErrorFilter },
     { provide: APP_PIPE, useValue: new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }) },],
 })
 export class AppModule {}

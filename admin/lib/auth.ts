@@ -13,6 +13,8 @@ export type Me = {
   user: { id: string; email: string; display_name: string; locale: string; platform_admin: boolean };
   two_factor: { enabled: boolean; required: boolean };
   memberships: Membership[];
+  /** Accounts the person administers, also when they have no company yet. */
+  tenants: { id: string; kind: 'company' | 'consultancy'; name: string }[];
 };
 export type SessionResponse = Me & { csrf: string; expires_in: number };
 
@@ -71,4 +73,26 @@ export const usersApi = {
   createRole: (body: { name: string; permissions: string[] }) => api<Role>('/v1/roles', { method: 'POST', body }),
   updateRole: (id: string, body: { name?: string; permissions?: string[] }) => api<Role>(`/v1/roles/${id}`, { method: 'PATCH', body }),
   deleteRole: (id: string) => api<void>(`/v1/roles/${id}`, { method: 'DELETE' }),
+};
+
+export type Account = {
+  id: string;
+  kind: 'company' | 'consultancy';
+  name: string;
+  country: string;
+  status: 'active' | 'suspended';
+  created_at: string;
+  companies: number;
+  admins: { user_id: string; email: string; display_name: string; status: string }[];
+};
+export type NewAccount = {
+  kind: 'company' | 'consultancy';
+  name: string;
+  admin_email: string;
+  admin_name: string;
+  company?: { legal_name: string; tax_id: string };
+};
+export const accountsApi = {
+  list: () => api<Account[]>('/v1/accounts'),
+  create: (body: NewAccount) => api<{ id: string; admin: { email: string; invited: boolean } }>('/v1/accounts', { method: 'POST', body }),
 };
