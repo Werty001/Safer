@@ -71,6 +71,14 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    Image.asset(
+                      Theme.of(context).brightness == Brightness.dark
+                          ? 'assets/brand/logo-dark.png'
+                          : 'assets/brand/logo.png',
+                      height: 56,
+                      semanticLabel: l10n.appTitle,
+                    ),
+                    const SizedBox(height: 24),
                     Text(
                       l10n.signInTitle,
                       style: Theme.of(context).textTheme.headlineSmall,

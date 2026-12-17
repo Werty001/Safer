@@ -1,5 +1,6 @@
 import { Card, Flex, Heading, Stack, Text } from '@chakra-ui/react';
 import { useTranslations } from 'next-intl';
+import Logo from './Logo';
 import { ColorModeButton } from './ui/color-mode';
 
 /** A small card in the middle of the page (login, password reset). */
@@ -12,6 +13,7 @@ export default function CenteredCard({ title, children }: { title: string; child
       </Flex>
       <Card.Root width="full" maxWidth="400px">
         <Card.Header>
+          <Logo height={40} />
           <Text fontSize="sm" color="fg.muted">
             {t('adminName')}
           </Text>
