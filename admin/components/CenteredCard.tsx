@@ -1,4 +1,4 @@
-import { Card, Flex, Heading, Stack, Text } from '@chakra-ui/react';
+import { Box, Card, Flex, Heading, Stack, Text } from '@chakra-ui/react';
 import { useTranslations } from 'next-intl';
 import { ColorModeButton } from './ui/color-mode';
 
@@ -12,6 +12,10 @@ export default function CenteredCard({ title, children }: { title: string; child
       </Flex>
       <Card.Root width="full" maxWidth="400px">
         <Card.Header>
+          <Box bg="white" borderRadius="md" p="2" mb="2" width="fit-content">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo.png" alt={t('logoAlt')} width={180} height={70} style={{ display: 'block', height: 'auto' }} />
+          </Box>
           <Text fontSize="sm" color="fg.muted">
             {t('adminName')}
           </Text>

@@ -32,6 +32,10 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
   return (
     <>
       <Flex align="center" gap="4" wrap="wrap" px="6" py="3" borderBottomWidth="1px" bg="bg.subtle">
+        <Box bg="white" borderRadius="md" px="2" py="1">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo-icon.png" alt={t('appName')} width={28} height={28} style={{ display: 'block' }} />
+        </Box>
         <Heading size="md">{t('appName')}</Heading>
         {(me.memberships.length > 0 || me.tenants.length > 0) && (
           <Link asChild>

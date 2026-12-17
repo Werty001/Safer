@@ -10,7 +10,8 @@
     "nSelected": "{count, plural, one {# seleccionado} other {# seleccionados}}",
     "select": "Seleccionar…",
     "edit": "Editar",
-    "back": "Volver"
+    "back": "Volver",
+    "logoAlt": "Logo de Safer"
   },
   "metadata": {
     "title": "Safer · Administración",
