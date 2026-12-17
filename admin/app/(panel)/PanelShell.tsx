@@ -95,7 +95,7 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
             </Alert.Content>
           </Alert.Root>
         )}
-        {companyId || pathname.startsWith('/organizacion/empresas') || pathname.startsWith('/plataforma') ? (
+        {companyId || pathname.startsWith('/organizacion/empresas') || pathname.startsWith('/plataforma') || pathname.startsWith('/seguridad') ? (
           <div key={companyId}>{children}</div>
         ) : (
           <Text>{me.user.platform_admin ? t('noCompaniesPlatform') : me.tenants.length > 0 ? t('noCompaniesAdmin') : t('noCompanies')}</Text>
