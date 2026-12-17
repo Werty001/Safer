@@ -70,7 +70,7 @@ export default function UsersPage() {
   }
 
   if (!users) return <Loading />;
-  const assignable = roles.filter((r) => r.id !== 'platform_admin' || me?.user.platform_admin);
+  const assignable = roles.filter((r) => r.id !== 'contractor_admin' && (r.id !== 'platform_admin' || me?.user.platform_admin));
 
   return (
     <>

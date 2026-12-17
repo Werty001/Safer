@@ -148,7 +148,9 @@
     "navCompanies": "Empresas",
     "navAccounts": "Cuentas",
     "noCompaniesAdmin": "Todavía no hay empresas. Creá la primera desde Empresas.",
-    "noCompaniesPlatform": "Todavía no hay cuentas. Creá la primera desde Cuentas."
+    "noCompaniesPlatform": "Todavía no hay cuentas. Creá la primera desde Cuentas.",
+    "navContractors": "Contratistas",
+    "navOwnContractor": "Mi empresa"
   },
   "security": {
     "title": "Seguridad",
@@ -252,5 +254,44 @@
     "empty": "Todavía no hay cuentas.",
     "needTwoFactor": "Activá la verificación en dos pasos en Seguridad para administrar cuentas.",
     "platformOnly": "Solo los administradores de la plataforma gestionan cuentas."
+  },
+  "contractors": {
+    "title": "Contratistas",
+    "description": "Empresas contratistas de tu empresa. Aprobalas o bloquealas y controlá el vencimiento de su póliza de ART.",
+    "titleOwn": "Mi empresa",
+    "descriptionOwn": "Los datos de tu empresa contratista.",
+    "new": "Nuevo contratista",
+    "edit": "Editar",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "legalName": "Razón social",
+    "taxId": "CUIT",
+    "contactEmail": "Correo de contacto",
+    "artInsurer": "ART",
+    "artPolicy": "N.º de póliza",
+    "artValidUntil": "Póliza vigente hasta",
+    "status": "Estado",
+    "statuses": {
+      "pending": "Pendiente",
+      "approved": "Aprobado",
+      "blocked": "Bloqueado"
+    },
+    "art": "ART",
+    "artExpired": "Vencida",
+    "artUntil": "hasta {date}",
+    "artMissing": "Sin datos",
+    "approve": "Aprobar",
+    "block": "Bloquear",
+    "blockReason": "Motivo del bloqueo",
+    "inviteAdmin": "Invitar administrador",
+    "invite": "Enviar invitación",
+    "adminName": "Nombre del administrador",
+    "adminEmail": "Correo del administrador",
+    "created": "Contratista creado.",
+    "saved": "Cambios guardados.",
+    "approved": "Contratista aprobado.",
+    "blocked": "Contratista bloqueado.",
+    "invited": "Enviamos la invitación a {email}.",
+    "empty": "Todavía no hay contratistas."
   }
 }

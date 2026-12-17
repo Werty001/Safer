@@ -37,6 +37,8 @@ export class UsersService {
   private async assignableRole(ctx: RequestContext, roleId: string) {
     const { rows } = await this.db.query('SELECT id, name, permissions FROM roles WHERE id = $1 AND (tenant_id IS NULL OR tenant_id = $2)', [roleId, ctx.tenantId]);
     if (!rows[0]) throw new AppError('ROLE_INVALID', 400);
+    // Contractor administrators belong to one contractor company: they are invited from the contractor (SF-005).
+    if (roleId === 'contractor_admin') throw new AppError('ROLE_NOT_ASSIGNABLE', 403);
     if (roleId === PLATFORM_ADMIN && !ctx.platformAdmin) throw new AppError('ROLE_NOT_ASSIGNABLE', 403);
     return rows[0];
   }
