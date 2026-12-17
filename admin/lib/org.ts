@@ -3,7 +3,7 @@ import { api } from './api';
 export type GeoPoint = { type: 'Point'; coordinates: [number, number] };
 export type GeoPolygon = { type: 'Polygon'; coordinates: [number, number][][] };
 
-export type Company = { id: string; tenant_id: string; legal_name: string; tax_id: string; archived_at: string | null };
+export type Company = { id: string; tenant_id: string; legal_name: string; tax_id: string; industry_code: string | null; country: string; archived_at: string | null };
 export type Site = {
   id: string;
   company_id: string;
@@ -44,7 +44,9 @@ const qs = (params: Record<string, string | boolean | undefined>) => {
 };
 
 export const orgApi = {
-  companies: () => call<Company[]>('/v1/companies'),
+  companies: (includeArchived = false) => call<Company[]>(`/v1/companies${qs({ include_archived: includeArchived || undefined })}`),
+  createCompany: (body: { legal_name: string; tax_id: string; industry_code?: string }) => call<Company>('/v1/companies', 'POST', body),
+  updateCompany: (id: string, body: { legal_name?: string; tax_id?: string; industry_code?: string }) => call<Company>(`/v1/companies/${id}`, 'PATCH', body),
   sites: (companyId: string, includeArchived = false) => call<Site[]>(`/v1/companies/${companyId}/sites${qs({ include_archived: includeArchived || undefined })}`),
   site: (id: string) => call<Site>(`/v1/sites/${id}`),
   createSite: (companyId: string, body: Partial<Site>) => call<Site>(`/v1/companies/${companyId}/sites`, 'POST', body),

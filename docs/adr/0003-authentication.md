@@ -16,3 +16,7 @@ Status: accepted (SF-003)
 ## Reuse
 
 The session, refresh-token and TOTP modules are the infrastructure already proven in the reference platform (ADR 0001), renamed and adapted: cookie names, HKDF labels and the otpauth issuer are Safer's, so tokens and keys are not interchangeable between systems.
+
+## Accounts and company screens (SF-026)
+
+Only platform administrators with a second factor create accounts (`POST /v1/accounts`): the account (tenant), its single company when it is a company account, and its first administrator, who gets the invitation e-mail. `GET /v1/me` lists the accounts the person administers, so an administrator with no company yet acts through `X-Tenant-Id` (the admin panel sends it while no company is chosen). Consultancy administrators create client companies from the admin panel; a company account has exactly one company.
