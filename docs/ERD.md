@@ -211,3 +211,40 @@ erDiagram
 
 Built-in methods (`company_id` null) are loaded by the API at start; a company's custom methods carry its `company_id`. A definition (factors, product formula, contiguous levels with an inclusive minimum and exclusive maximum) lives in `risk_method_versions` and is never changed: an edit adds a version. Assessments (SF-011) store the method id and version they used, so switching or editing a method never rescores them.
 
+## Employees (SF-008)
+
+```mermaid
+erDiagram
+    companies ||--o{ employees : employs
+    contractor_companies ||--o{ employees : "contractor workers"
+    employees ||--o{ employee_risk_profiles : "history"
+    employees ||--o{ employee_workplaces : "history"
+    sites ||--o{ employee_workplaces : ""
+    field_works ||--o{ employee_workplaces : ""
+    employees ||--o{ memberships : "worker sign-in"
+    employees {
+        uuid id PK
+        uuid company_id FK
+        uuid contractor_company_id FK "null for own workers"
+        text cuil "unique per company, check digit validated"
+        text status "active leave terminated"
+        date termination_date
+    }
+    employee_risk_profiles {
+        uuid id
+        uuid employee_id FK
+        uuid risk_profile_id "FK arrives with SF-011"
+        date assigned_from
+        date assigned_to "null while open"
+    }
+    employee_workplaces {
+        uuid id PK
+        uuid employee_id FK
+        uuid site_id FK "exactly one of site and field work"
+        uuid field_work_id FK
+        date from
+        date to
+    }
+```
+
+Assignments and workplaces are never deleted; each change is a ledger event of the entity `employee_assignment`. All three tables are under row-level security.

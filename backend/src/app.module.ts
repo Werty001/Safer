@@ -17,6 +17,8 @@ import { RiskMethodsController } from './risk-methods/risk-methods.controller';
 import { RiskMethodsService } from './risk-methods/risk-methods.service';
 import { AccountsController } from './accounts/accounts.controller';
 import { AccountsService } from './accounts/accounts.service';
+import { EmployeesController } from './employees/employees.controller';
+import { EmployeesService } from './employees/employees.service';
 import { AuditController } from './audit/audit.controller';
 import { AuditInterceptor } from './audit/audit.interceptor';
 import { AuditService } from './audit/audit.service';
@@ -42,8 +44,8 @@ import { DEFAULT_LIMIT, DEFAULT_TTL_MS } from './throttle';
     }),
     JwtModule.registerAsync({ global: true, useFactory: () => ({ secret: process.env.JWT_SECRET as string }) }),
   ],
-  controllers: [AppController, AuthController, UsersController, OrganisationController, AccountsController, ContractorsController, RiskMethodsController, LedgerController, EvidenceController, AuditController],
-  providers: [DbService, OrganisationService, AuthService, UsersService, RefreshTokens, MailService, AccountsService, ContractorsService, RiskMethodsService, LedgerService, LedgerVerifyService, EvidenceService, AuditService, { provide: APP_INTERCEPTOR, useClass: AuditInterceptor }, { provide: APP_GUARD, useClass: ThrottlerGuard }, { provide: APP_GUARD, useClass: AuthGuard }, { provide: APP_FILTER, useClass: ErrorFilter },
+  controllers: [AppController, AuthController, UsersController, OrganisationController, AccountsController, ContractorsController, EmployeesController, RiskMethodsController, LedgerController, EvidenceController, AuditController],
+  providers: [DbService, OrganisationService, AuthService, UsersService, RefreshTokens, MailService, AccountsService, ContractorsService, EmployeesService, RiskMethodsService, LedgerService, LedgerVerifyService, EvidenceService, AuditService, { provide: APP_INTERCEPTOR, useClass: AuditInterceptor }, { provide: APP_GUARD, useClass: ThrottlerGuard }, { provide: APP_GUARD, useClass: AuthGuard }, { provide: APP_FILTER, useClass: ErrorFilter },
     { provide: APP_PIPE, useValue: new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }) },],
 })
 export class AppModule {}

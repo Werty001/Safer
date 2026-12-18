@@ -610,6 +610,127 @@ paths:
       responses:
         '201': { description: Score and level }
         '400': { description: RISK_FACTORS_INVALID }
+  /v1/companies/{id}/employees:
+    parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+    get:
+      summary: Employees (own and contractor workers)
+      description: Terminated employees are hidden unless status=all or status=terminated. A contractor administrator gets only their own contractor's workers.
+      operationId: listEmployees
+      tags: [employees]
+      security: [{ session: [employees.view] }]
+      parameters:
+        - { name: q, in: query, schema: { type: string }, description: Name, CUIL, DNI or employee number }
+        - { name: risk_profile_id, in: query, schema: { type: string, format: uuid } }
+        - { name: site_id, in: query, schema: { type: string, format: uuid } }
+        - { name: field_work_id, in: query, schema: { type: string, format: uuid } }
+        - { name: contractor_company_id, in: query, schema: { type: string, format: uuid } }
+        - { name: own_only, in: query, schema: { type: string, enum: ['true', 'false'] } }
+        - { name: status, in: query, schema: { type: string, enum: [active, leave, terminated, all] } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 200 } }
+        - { name: offset, in: query, schema: { type: integer, minimum: 0 } }
+      responses:
+        '200': { description: A page, content: { application/json: { schema: { $ref: '#/components/schemas/EmployeePage' } } } }
+    post:
+      summary: Create an employee
+      description: A contractor administrator's employee always belongs to their own contractor. CUIL_INVALID when the check digit is wrong.
+      operationId: createEmployee
+      tags: [employees]
+      security: [{ session: [employees.manage] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/EmployeeInput' } } } }
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/Employee' } } } }
+        '400': { description: CUIL_INVALID or CONTRACTOR_NOT_FOUND }
+        '409': { description: EMPLOYEE_CUIL_DUPLICATE }
+  /v1/companies/{id}/employees/import:
+    parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+    post:
+      summary: Import employees from a CSV file
+      description: multipart with `file` (UTF-8 CSV, `;` or `,`) and `mode` dry-run (default) or commit. Commit writes every row or none. Rows are matched by CUIL.
+      operationId: importEmployees
+      tags: [employees]
+      security: [{ session: [employees.manage] }]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary }
+                mode: { type: string, enum: [dry-run, commit] }
+      responses:
+        '201': { description: Result with row errors, content: { application/json: { schema: { $ref: '#/components/schemas/EmployeeImport' } } } }
+        '400': { description: IMPORT_FILE_INVALID, IMPORT_COLUMNS_MISSING or IMPORT_TOO_MANY_ROWS }
+        '415': { description: IMPORT_XLSX_UNSUPPORTED }
+  /v1/employees/{id}:
+    parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+    get:
+      summary: One employee with risk-profile history and workplaces
+      operationId: getEmployee
+      tags: [employees]
+      security: [{ session: [employees.view] }]
+      responses:
+        '200': { description: The employee, content: { application/json: { schema: { $ref: '#/components/schemas/Employee' } } } }
+        '404': { description: Not found or not yours }
+    patch:
+      summary: Edit an employee
+      operationId: updateEmployee
+      tags: [employees]
+      security: [{ session: [employees.manage] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/EmployeeInput' } } } }
+      responses:
+        '200': { description: Updated, content: { application/json: { schema: { $ref: '#/components/schemas/Employee' } } } }
+        '409': { description: EMPLOYEE_TERMINATED or EMPLOYEE_CUIL_DUPLICATE }
+  /v1/employees/{id}/risk-profiles:
+    parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+    post:
+      summary: Assign a risk profile (ledger event)
+      description: An employee may hold several profiles at once. The profile id is checked against the profiles table once SF-011 exists.
+      operationId: assignRiskProfile
+      tags: [employees]
+      security: [{ session: [risks.manage] }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [risk_profile_id, from], properties: { risk_profile_id: { type: string, format: uuid }, from: { type: string, format: date } } } } } }
+      responses:
+        '201': { description: Assigned }
+        '409': { description: ASSIGNMENT_OVERLAP or EMPLOYEE_TERMINATED }
+  /v1/employees/{id}/risk-profiles/{rpId}/end:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      - { name: rpId, in: path, required: true, schema: { type: string, format: uuid }, description: The risk profile id }
+    post:
+      summary: End the open assignment of a risk profile (ledger event)
+      description: The assignment stays in history and stops counting from the day after `to`.
+      operationId: endRiskProfile
+      tags: [employees]
+      security: [{ session: [risks.manage] }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [to], properties: { to: { type: string, format: date } } } } } }
+      responses:
+        '201': { description: Ended }
+        '404': { description: No open assignment of that profile }
+  /v1/employees/{id}/workplaces:
+    parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+    post:
+      summary: Add a workplace (a site or a field work, exactly one)
+      operationId: addEmployeeWorkplace
+      tags: [employees]
+      security: [{ session: [employees.manage] }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [from], properties: { site_id: { type: string, format: uuid }, field_work_id: { type: string, format: uuid }, from: { type: string, format: date }, to: { type: string, format: date } } } } } }
+      responses:
+        '201': { description: Added }
+        '400': { description: WORKPLACE_TARGET_INVALID or DATES_INVALID }
+  /v1/employees/{id}/terminate:
+    parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+    post:
+      summary: Terminate the employment
+      description: Ends every open assignment and workplace on the termination date (ledger events). Terminated employees are excluded from counts from that date.
+      operationId: terminateEmployee
+      tags: [employees]
+      security: [{ session: [employees.manage] }]
+      requestBody: { content: { application/json: { schema: { type: object, properties: { termination_date: { type: string, format: date } } } } } }
+      responses:
+        '201': { description: Terminated, content: { application/json: { schema: { $ref: '#/components/schemas/Employee' } } } }
+        '409': { description: EMPLOYEE_TERMINATED }
 components:
   securitySchemes:
     session:
@@ -835,6 +956,61 @@ components:
         created_at: { type: string, format: date-time }
         companies: { type: integer }
         admins: { type: array, items: { type: object, properties: { user_id: { type: string }, email: { type: string }, display_name: { type: string }, status: { type: string } } } }
+    Employee:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        company_id: { type: string, format: uuid }
+        contractor_company_id: { type: [string, 'null'], format: uuid }
+        contractor_name: { type: [string, 'null'] }
+        first_name: { type: string }
+        last_name: { type: string }
+        cuil: { type: string }
+        national_id: { type: [string, 'null'] }
+        employee_number: { type: [string, 'null'] }
+        job_title: { type: [string, 'null'] }
+        email: { type: [string, 'null'] }
+        phone: { type: [string, 'null'] }
+        birth_date: { type: [string, 'null'], format: date }
+        hire_date: { type: [string, 'null'], format: date }
+        status: { type: string, enum: [active, leave, terminated] }
+        termination_date: { type: [string, 'null'], format: date }
+        enabled: { type: boolean, description: False when terminated or when the contractor is not approved }
+        risk_profile_ids: { type: array, items: { type: string, format: uuid }, description: Profiles active today }
+        risk_profiles: { type: array, description: Only on the single-employee route (history), items: { type: object } }
+        workplaces: { type: array, description: Only on the single-employee route, items: { type: object } }
+    EmployeeInput:
+      type: object
+      properties:
+        first_name: { type: string }
+        last_name: { type: string }
+        cuil: { type: string, example: 20-12345678-6 }
+        national_id: { type: string }
+        employee_number: { type: string }
+        birth_date: { type: string, format: date }
+        hire_date: { type: string, format: date }
+        job_title: { type: string }
+        email: { type: string, format: email }
+        phone: { type: string }
+        contractor_company_id: { type: string, format: uuid }
+        status: { type: string, enum: [active, leave] }
+    EmployeePage:
+      type: object
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Employee' } }
+        total: { type: integer }
+        limit: { type: integer }
+        offset: { type: integer }
+    EmployeeImport:
+      type: object
+      properties:
+        mode: { type: string }
+        rows: { type: integer }
+        to_create: { type: integer }
+        to_update: { type: integer }
+        committed: { type: boolean }
+        profiles_ignored: { type: integer, description: Rows with a `perfiles` value; profiles are linked once SF-011 exists }
+        errors: { type: array, items: { type: object, properties: { row: { type: integer }, field: { type: string }, code: { type: string }, message: { type: string } } } }
     PermissionInfo:
       type: object
       properties:
