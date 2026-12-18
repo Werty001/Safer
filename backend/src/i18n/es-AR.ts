@@ -68,6 +68,11 @@ export const ERRORS = {
   ROLE_IN_USE: 'El rol está asignado a usuarios y no se puede eliminar.',
   ROLE_PERMISSION_ESCALATION: 'No podés otorgar permisos que vos no tenés.',
   ROLE_PERMISSIONS_INVALID: 'Alguno de los permisos indicados no existe.',
+  RISK_METHOD_INVALID: 'El método de evaluación no es válido: {detail}.',
+  RISK_LEVELS_INVALID: 'Los niveles de riesgo deben cubrir todos los puntajes sin huecos ni superposiciones ({detail}).',
+  RISK_FACTORS_INVALID: 'Falta un valor válido para el factor {detail}.',
+  RISK_METHOD_BUILTIN: 'Los métodos incluidos no se editan: personalizá una copia.',
+  RISK_METHOD_NOT_FOUND: 'No existe ese método de evaluación.',
   ROLE_NAME_DUPLICATE: 'Ya existe un rol con ese nombre.',
 } as const;
 

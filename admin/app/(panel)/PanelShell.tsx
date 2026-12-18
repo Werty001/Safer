@@ -52,6 +52,11 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
         <Link asChild>
           <NextLink href="/organizacion/obras">{t('navFieldWorks')}</NextLink>
         </Link>
+        {can('risks.view') && (
+          <Link asChild>
+            <NextLink href="/metodo-de-riesgo">{t('navRiskMethod')}</NextLink>
+          </Link>
+        )}
         {can('employees.view') && (
           <Link asChild>
             <NextLink href="/trabajadores">{can('contractors.manage') || !can('contractors.view') ? t('navEmployees') : t('navOwnEmployees')}</NextLink>
