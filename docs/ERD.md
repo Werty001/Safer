@@ -200,3 +200,41 @@ erDiagram
 ```
 
 `contractor_companies` is under row-level security (company scope). Approving and blocking are ledger events of the entity `contractor`. `employees.contractor_company_id` arrives with SF-008.
+
+## Employees (SF-008)
+
+```mermaid
+erDiagram
+    companies ||--o{ employees : employs
+    contractor_companies ||--o{ employees : "contractor workers"
+    employees ||--o{ employee_risk_profiles : "history"
+    employees ||--o{ employee_workplaces : "history"
+    sites ||--o{ employee_workplaces : ""
+    field_works ||--o{ employee_workplaces : ""
+    employees ||--o{ memberships : "worker sign-in"
+    employees {
+        uuid id PK
+        uuid company_id FK
+        uuid contractor_company_id FK "null for own workers"
+        text cuil "unique per company, check digit validated"
+        text status "active leave terminated"
+        date termination_date
+    }
+    employee_risk_profiles {
+        uuid id
+        uuid employee_id FK
+        uuid risk_profile_id "FK arrives with SF-011"
+        date assigned_from
+        date assigned_to "null while open"
+    }
+    employee_workplaces {
+        uuid id PK
+        uuid employee_id FK
+        uuid site_id FK "exactly one of site and field work"
+        uuid field_work_id FK
+        date from
+        date to
+    }
+```
+
+Assignments and workplaces are never deleted; each change is a ledger event of the entity `employee_assignment`. All three tables are under row-level security.
