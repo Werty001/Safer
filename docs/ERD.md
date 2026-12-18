@@ -200,3 +200,14 @@ erDiagram
 ```
 
 `contractor_companies` is under row-level security (company scope). Approving and blocking are ledger events of the entity `contractor`. `employees.contractor_company_id` arrives with SF-008.
+
+## Risk methods (SF-010)
+
+```mermaid
+erDiagram
+    risk_methods ||--o{ risk_method_versions : "one row per edit"
+    companies }o--o| risk_methods : "risk_method_id (null = 5x5)"
+```
+
+Built-in methods (`company_id` null) are loaded by the API at start; a company's custom methods carry its `company_id`. A definition (factors, product formula, contiguous levels with an inclusive minimum and exclusive maximum) lives in `risk_method_versions` and is never changed: an edit adds a version. Assessments (SF-011) store the method id and version they used, so switching or editing a method never rescores them.
+
