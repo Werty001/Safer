@@ -10,7 +10,7 @@ export type Membership = {
   permissions: string[];
 };
 export type Me = {
-  user: { id: string; email: string; display_name: string; locale: string; platform_admin: boolean };
+  user: { id: string; email: string; display_name: string; locale: string; platform_admin: boolean; professional_registration: string | null };
   two_factor: { enabled: boolean; required: boolean };
   memberships: Membership[];
   /** Accounts the person administers, also when they have no company yet. */
