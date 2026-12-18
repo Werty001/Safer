@@ -53,6 +53,17 @@ describe('mail templates', () => {
     expect(mail.html).toContain('&amp;c=2');
   });
 
+  it('shows the logo from the admin address', () => {
+    const saved = process.env.ADMIN_URL;
+    process.env.ADMIN_URL = 'https://admin.safer.test/';
+    try {
+      expect(alertEmail({ title: 'x', detail: 'y' }).html).toContain('<img src="https://admin.safer.test/brand/logo.png" alt="Safer"');
+    } finally {
+      if (saved === undefined) delete process.env.ADMIN_URL;
+      else process.env.ADMIN_URL = saved;
+    }
+  });
+
   it('writes reset and alert mails', () => {
     expect(resetPasswordEmail({ url: 'https://x.test', validMinutes: 30 }).text).toContain('30 minutos');
     expect(alertEmail({ title: 'Vence una capacitación', detail: 'Faltan 7 días.' }).subject).toBe('Alerta de Safer: Vence una capacitación');

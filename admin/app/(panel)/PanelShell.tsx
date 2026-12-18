@@ -1,11 +1,12 @@
 'use client';
 
-import { Alert, Box, Button, Flex, Heading, Link, Text } from '@chakra-ui/react';
+import { Alert, Box, Button, Flex, Link, Text } from '@chakra-ui/react';
 import NextLink from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useEffect } from 'react';
 import Loading from '@/components/Loading';
+import Logo from '@/components/Logo';
 import Select from '@/components/Select';
 import { useSession } from '@/components/SessionProvider';
 
@@ -32,7 +33,9 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
   return (
     <>
       <Flex align="center" gap="4" wrap="wrap" px="6" py="3" borderBottomWidth="1px" bg="bg.subtle">
-        <Heading size="md">{t('appName')}</Heading>
+        <NextLink href="/" aria-label={t('appName')}>
+          <Logo height={28} />
+        </NextLink>
         {(me.memberships.length > 0 || me.tenants.length > 0) && (
           <Link asChild>
             <NextLink href="/organizacion/empresas">{t('navCompanies')}</NextLink>
@@ -105,7 +108,7 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
             </Alert.Content>
           </Alert.Root>
         )}
-        {companyId || pathname.startsWith('/organizacion/empresas') || pathname.startsWith('/plataforma') ? (
+        {companyId || pathname.startsWith('/organizacion/empresas') || pathname.startsWith('/plataforma') || pathname.startsWith('/seguridad') ? (
           <div key={companyId}>{children}</div>
         ) : (
           <Text>{me.user.platform_admin ? t('noCompaniesPlatform') : me.tenants.length > 0 ? t('noCompaniesAdmin') : t('noCompanies')}</Text>
