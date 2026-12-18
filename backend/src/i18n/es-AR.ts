@@ -50,6 +50,9 @@ export const ERRORS = {
   ROLE_IN_USE: 'El rol está asignado a usuarios y no se puede eliminar.',
   ROLE_PERMISSION_ESCALATION: 'No podés otorgar permisos que vos no tenés.',
   ROLE_PERMISSIONS_INVALID: 'Alguno de los permisos indicados no existe.',
+  PACK_NOT_FOUND: 'No existe ese paquete de la industria.',
+  HAZARD_CODE_DUPLICATE: 'Ya existe un peligro con ese código.',
+  HAZARD_CATEGORY_INVALID: 'La categoría indicada no existe.',
   ROLE_NAME_DUPLICATE: 'Ya existe un rol con ese nombre.',
 } as const;
 
