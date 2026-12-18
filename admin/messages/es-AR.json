@@ -152,7 +152,8 @@
     "navContractors": "Contratistas",
     "navOwnContractor": "Mi empresa",
     "navEmployees": "Trabajadores",
-    "navOwnEmployees": "Mis trabajadores"
+    "navOwnEmployees": "Mis trabajadores",
+    "navDocuments": "Documentos"
   },
   "security": {
     "title": "Seguridad",
@@ -362,5 +363,44 @@
     "row": "Fila",
     "field": "Campo",
     "problem": "Problema"
+  },
+  "documents": {
+    "title": "Documentos emitidos",
+    "description": "Constancias, certificados e informes emitidos desde Safer. Cada uno tiene un código y un QR para verificar que es auténtico.",
+    "empty": "Todavía no se emitió ningún documento.",
+    "document": "Documento",
+    "subject": "Referido a",
+    "issued": "Emitido",
+    "status": "Estado",
+    "actions": "Acciones",
+    "version": "versión {version}",
+    "statuses": {
+      "valid": "Vigente",
+      "superseded": "Reemplazado",
+      "voided": "Anulado"
+    },
+    "open": "Abrir PDF",
+    "void": "Anular",
+    "voidWhy": "Motivo de la anulación",
+    "confirmVoid": "Anular documento",
+    "cancel": "Cancelar",
+    "voided": "Documento anulado."
+  },
+  "verify": {
+    "notFoundTitle": "Documento no encontrado",
+    "notFound": "No encontramos ningún documento con ese código. Revisá que esté bien escrito.",
+    "status": {
+      "valid": "Vigente",
+      "superseded": "Reemplazado",
+      "voided": "Anulado"
+    },
+    "supersededBy": "Existe una versión más nueva de este documento (versión {version}).",
+    "company": "Emitido por: {name}",
+    "subject": "Referido a: {subject}",
+    "issued": "Emitido el {date} (versión {version})",
+    "compareHelp": "Para comprobar que tu copia es la original, elegí el archivo PDF y lo comparamos.",
+    "compareFile": "Archivo PDF a comparar",
+    "match": "El archivo coincide con el documento emitido por Safer.",
+    "noMatch": "El archivo NO coincide: fue modificado o es otro documento."
   }
 }

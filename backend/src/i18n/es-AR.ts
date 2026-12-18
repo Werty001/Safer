@@ -68,6 +68,9 @@ export const ERRORS = {
   ROLE_IN_USE: 'El rol está asignado a usuarios y no se puede eliminar.',
   ROLE_PERMISSION_ESCALATION: 'No podés otorgar permisos que vos no tenés.',
   ROLE_PERMISSIONS_INVALID: 'Alguno de los permisos indicados no existe.',
+  DOCUMENT_KIND_UNKNOWN: 'Ese tipo de documento no existe.',
+  DOCUMENT_ALREADY_VOID: 'El documento ya está anulado.',
+  DOCUMENT_CODE_FAILED: 'No se pudo generar el código de verificación. Probá de nuevo.',
   ROLE_NAME_DUPLICATE: 'Ya existe un rol con ese nombre.',
 } as const;
 
