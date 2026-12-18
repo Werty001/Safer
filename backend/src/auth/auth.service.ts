@@ -86,13 +86,13 @@ export class AuthService {
   // ---- who am I ----------------------------------------------------------------------------------------
 
   async me(userId: string) {
-    const { rows } = await this.db.query('SELECT id, email, display_name, locale, platform_admin, totp_enabled_at FROM users WHERE id = $1', [userId]);
+    const { rows } = await this.db.query('SELECT id, email, display_name, locale, platform_admin, totp_enabled_at, professional_registration FROM users WHERE id = $1', [userId]);
     const u = rows[0];
     if (!u) throw new AppError('UNAUTHORIZED', 401);
     const access = await listAccess(this.db, u);
     const tenants = await this.db.query('SELECT t.id, t.kind, t.name FROM tenant_admins ta JOIN tenants t ON t.id = ta.tenant_id WHERE ta.user_id = $1 ORDER BY t.name', [u.id]);
     return {
-      user: { id: u.id, email: u.email, display_name: u.display_name, locale: u.locale, platform_admin: u.platform_admin },
+      user: { id: u.id, email: u.email, display_name: u.display_name, locale: u.locale, platform_admin: u.platform_admin, professional_registration: u.professional_registration },
       two_factor: { enabled: u.totp_enabled_at !== null, required: twoFactorRequiredFor(u, access) },
       /** Accounts the person administers, also when they have no company yet. */
       tenants: tenants.rows,

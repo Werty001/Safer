@@ -678,6 +678,50 @@ paths:
       responses:
         '201': { description: Terminated, content: { application/json: { schema: { $ref: '#/components/schemas/Employee' } } } }
         '409': { description: EMPLOYEE_TERMINATED }
+  /v1/signatures:
+    get:
+      summary: Signatures of one subject
+      operationId: listSignatures
+      tags: [signatures]
+      security: [{ session: [documents.view] }]
+      parameters: [{ name: subject_type, in: query, required: true, schema: { type: string } }, { name: subject_id, in: query, required: true, schema: { type: string, format: uuid } }]
+      responses:
+        '200': { description: Signatures }
+    post:
+      summary: Sign a record (firma electrónica)
+      description: The server stores the SHA-256 of `payload`, the stroke, a PNG, device id and time, GPS if given, and writes a ledger event. A stroke with fewer than 20 points is refused (SIGNATURE_EMPTY). Other providers (firma digital) plug in behind the same call.
+      operationId: sign
+      tags: [signatures]
+      security: [{ session: [self.sign] }]
+      responses:
+        '201': { description: Signature }
+        '400': { description: SIGNATURE_EMPTY or SIGNATURE_IMAGE_INVALID }
+        '501': { description: SIGNATURE_METHOD_UNSUPPORTED }
+  /v1/signatures/{id}:
+    parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+    get:
+      summary: One signature with its stroke data
+      operationId: getSignature
+      tags: [signatures]
+      security: [{ session: [documents.view] }]
+      responses:
+        '200': { description: Signature }
+  /v1/signatures/{id}/verify:
+    parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+    post:
+      summary: Is this record still the one that was signed?
+      operationId: verifySignaturePayload
+      tags: [signatures]
+      security: [{ session: [documents.view] }]
+      responses:
+        '200': { description: "{ matches: boolean }" }
+  /v1/me/professional-registration:
+    put:
+      summary: Set the professional registration (matrícula) shown next to the person's signature
+      operationId: setProfessionalRegistration
+      tags: [signatures]
+      responses:
+        '200': { description: Saved }
 components:
   securitySchemes:
     session:
