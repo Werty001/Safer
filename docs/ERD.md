@@ -201,6 +201,24 @@ erDiagram
 
 `contractor_companies` is under row-level security (company scope). Approving and blocking are ledger events of the entity `contractor`. `employees.contractor_company_id` arrives with SF-008.
 
+## Hazard library and risk profiles (SF-009)
+
+```mermaid
+erDiagram
+    industries ||--o{ industry_pack_roles : has
+    industry_pack_roles ||--o{ industry_pack_role_hazards : lists
+    hazards ||--o{ industry_pack_role_hazards : in
+    hazard_categories ||--o{ hazards : groups
+    hazards ||--o{ control_templates : "has controls"
+    hazards ||--o{ hazards : "source_hazard_id (company copy)"
+    companies ||--o{ risk_profiles : owns
+    industry_pack_roles ||--o{ risk_profiles : "source_pack_role_id"
+    risk_profiles ||--o{ risk_profile_hazards : lists
+    hazards ||--o{ risk_profile_hazards : in
+```
+
+`hazards` and `control_templates` hold the global library (`company_id` null, written by the platform) and each company's copies (`company_id` set, `source_*_id` pointing at the library row). Companies read both and write only their own (row-level security). A company copy is "behind" when the library hazard's `updated_at` is newer than the copy's `synced_at`; accepting copies the changes over. Risk profiles and their hazards are company scoped. SF-011 adds assessments and controls.
+
 ## Employees (SF-008)
 
 ```mermaid

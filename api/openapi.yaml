@@ -557,6 +557,124 @@ paths:
       responses:
         '201': { description: Created }
         '403': { description: FORBIDDEN or TWO_FACTOR_SETUP_REQUIRED }
+  /v1/library/industries:
+    get:
+      summary: Industries that have a pack
+      operationId: listIndustries
+      tags: [library]
+      responses:
+        '200': { description: Industries, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Industry' } } } } }
+  /v1/library/categories:
+    get:
+      summary: Hazard categories
+      operationId: listHazardCategories
+      tags: [library]
+      responses:
+        '200': { description: Categories }
+  /v1/library/hazards:
+    get:
+      summary: Global hazard library
+      operationId: listLibraryHazards
+      tags: [library]
+      parameters: [{ name: category, in: query, schema: { type: string } }, { name: q, in: query, schema: { type: string } }]
+      responses:
+        '200': { description: Hazards, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Hazard' } } } } }
+    post:
+      summary: Add a hazard to the library (platform administrator)
+      operationId: createLibraryHazard
+      tags: [library]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/HazardInput' } } } }
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/Hazard' } } } }
+        '409': { description: HAZARD_CODE_DUPLICATE }
+  /v1/library/hazards/{id}:
+    parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+    get:
+      summary: A library hazard with its control templates
+      operationId: getLibraryHazard
+      tags: [library]
+      responses:
+        '200': { description: Hazard, content: { application/json: { schema: { $ref: '#/components/schemas/Hazard' } } } }
+    patch:
+      summary: Edit or archive a library hazard (platform administrator)
+      description: Company copies do not change; they show a pending library update.
+      operationId: updateLibraryHazard
+      tags: [library]
+      responses:
+        '200': { description: Updated, content: { application/json: { schema: { $ref: '#/components/schemas/Hazard' } } } }
+  /v1/library/hazards/{id}/controls:
+    parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+    post:
+      summary: Add a control template to a library hazard (platform administrator)
+      operationId: addLibraryControl
+      tags: [library]
+      responses:
+        '201': { description: Hazard with its controls, content: { application/json: { schema: { $ref: '#/components/schemas/Hazard' } } } }
+  /v1/library/controls/{id}:
+    parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+    patch:
+      summary: Edit a library control template (platform administrator)
+      operationId: updateLibraryControl
+      tags: [library]
+      responses:
+        '200': { description: Hazard with its controls, content: { application/json: { schema: { $ref: '#/components/schemas/Hazard' } } } }
+  /v1/library/packs/{industry}:
+    parameters: [{ name: industry, in: path, required: true, schema: { type: string } }]
+    get:
+      summary: An industry pack with its roles and their hazards
+      operationId: getPack
+      tags: [library]
+      responses:
+        '200': { description: Pack }
+        '404': { description: PACK_NOT_FOUND }
+  /v1/companies/{id}/hazards:
+    parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+    get:
+      summary: The company's own hazards, with pending library updates flagged
+      operationId: listCompanyHazards
+      tags: [library]
+      security: [{ session: [risks.view] }]
+      responses:
+        '200': { description: Hazards }
+  /v1/companies/{id}/risk-profiles:
+    parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+    get:
+      summary: The company's risk profiles
+      operationId: listRiskProfiles
+      tags: [library]
+      security: [{ session: [risks.view] }]
+      responses:
+        '200': { description: Risk profiles }
+  /v1/companies/{id}/apply-pack:
+    parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+    post:
+      summary: Copy an industry pack into the company
+      description: With dry_run it only returns what would be created. Applying twice creates nothing new.
+      operationId: applyPack
+      tags: [library]
+      security: [{ session: [risks.manage] }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [industry_code], properties: { industry_code: { type: string }, dry_run: { type: boolean } } } } } }
+      responses:
+        '201': { description: Counts of profiles, hazards, controls and links created }
+        '404': { description: PACK_NOT_FOUND }
+  /v1/companies/{id}/hazards/{hazardId}/library-update:
+    parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }, { name: hazardId, in: path, required: true, schema: { type: string, format: uuid } }]
+    get:
+      summary: What changed in the library for this hazard copy
+      operationId: getLibraryUpdate
+      tags: [library]
+      security: [{ session: [risks.view] }]
+      responses:
+        '200': { description: Changed fields and new controls }
+  /v1/companies/{id}/hazards/{hazardId}/accept-library-update:
+    parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }, { name: hazardId, in: path, required: true, schema: { type: string, format: uuid } }]
+    post:
+      summary: Take the library changes for this hazard copy
+      operationId: acceptLibraryUpdate
+      tags: [library]
+      security: [{ session: [risks.manage] }]
+      responses:
+        '201': { description: Accepted }
   /v1/companies/{id}/employees:
     parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
     get:
@@ -998,3 +1116,38 @@ components:
         role_id: { type: string }
         national_id: { type: string }
         phone: { type: string }
+    Industry:
+      type: object
+      properties:
+        code: { type: string }
+        name_es: { type: string }
+        draft: { type: boolean }
+    Control:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        hierarchy: { type: string, enum: [elimination, substitution, engineering, administrative, ppe] }
+        description_es: { type: string }
+        ppe_item_type_code: { type: [string, 'null'] }
+        course_code: { type: [string, 'null'] }
+    Hazard:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        code: { type: string }
+        category_code: { type: string }
+        name_es: { type: string }
+        description_es: { type: string }
+        typical_consequences_es: { type: string }
+        update_pending: { type: boolean }
+        controls: { type: array, items: { $ref: '#/components/schemas/Control' } }
+    HazardInput:
+      type: object
+      required: [code, category_code, name_es]
+      properties:
+        code: { type: string }
+        category_code: { type: string }
+        name_es: { type: string }
+        description_es: { type: string }
+        typical_consequences_es: { type: string }
+        controls: { type: array, items: { $ref: '#/components/schemas/Control' } }
