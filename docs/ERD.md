@@ -219,3 +219,40 @@ erDiagram
 
 `hazards` and `control_templates` hold the global library (`company_id` null, written by the platform) and each company's copies (`company_id` set, `source_*_id` pointing at the library row). Companies read both and write only their own (row-level security). A company copy is "behind" when the library hazard's `updated_at` is newer than the copy's `synced_at`; accepting copies the changes over. Risk profiles and their hazards are company scoped. SF-011 adds assessments and controls.
 
+## Employees (SF-008)
+
+```mermaid
+erDiagram
+    companies ||--o{ employees : employs
+    contractor_companies ||--o{ employees : "contractor workers"
+    employees ||--o{ employee_risk_profiles : "history"
+    employees ||--o{ employee_workplaces : "history"
+    sites ||--o{ employee_workplaces : ""
+    field_works ||--o{ employee_workplaces : ""
+    employees ||--o{ memberships : "worker sign-in"
+    employees {
+        uuid id PK
+        uuid company_id FK
+        uuid contractor_company_id FK "null for own workers"
+        text cuil "unique per company, check digit validated"
+        text status "active leave terminated"
+        date termination_date
+    }
+    employee_risk_profiles {
+        uuid id
+        uuid employee_id FK
+        uuid risk_profile_id "FK arrives with SF-011"
+        date assigned_from
+        date assigned_to "null while open"
+    }
+    employee_workplaces {
+        uuid id PK
+        uuid employee_id FK
+        uuid site_id FK "exactly one of site and field work"
+        uuid field_work_id FK
+        date from
+        date to
+    }
+```
+
+Assignments and workplaces are never deleted; each change is a ledger event of the entity `employee_assignment`. All three tables are under row-level security.
