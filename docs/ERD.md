@@ -210,6 +210,23 @@ erDiagram
 ```
 
 Built-in methods (`company_id` null) are loaded by the API at start; a company's custom methods carry its `company_id`. A definition (factors, product formula, contiguous levels with an inclusive minimum and exclusive maximum) lives in `risk_method_versions` and is never changed: an edit adds a version. Assessments (SF-011) store the method id and version they used, so switching or editing a method never rescores them.
+## Hazard library and risk profiles (SF-009)
+
+```mermaid
+erDiagram
+    industries ||--o{ industry_pack_roles : has
+    industry_pack_roles ||--o{ industry_pack_role_hazards : lists
+    hazards ||--o{ industry_pack_role_hazards : in
+    hazard_categories ||--o{ hazards : groups
+    hazards ||--o{ control_templates : "has controls"
+    hazards ||--o{ hazards : "source_hazard_id (company copy)"
+    companies ||--o{ risk_profiles : owns
+    industry_pack_roles ||--o{ risk_profiles : "source_pack_role_id"
+    risk_profiles ||--o{ risk_profile_hazards : lists
+    hazards ||--o{ risk_profile_hazards : in
+```
+
+`hazards` and `control_templates` hold the global library (`company_id` null, written by the platform) and each company's copies (`company_id` set, `source_*_id` pointing at the library row). Companies read both and write only their own (row-level security). A company copy is "behind" when the library hazard's `updated_at` is newer than the copy's `synced_at`; accepting copies the changes over. Risk profiles and their hazards are company scoped. SF-011 adds assessments and controls.
 
 ## Employees (SF-008)
 

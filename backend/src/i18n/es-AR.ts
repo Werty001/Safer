@@ -73,6 +73,9 @@ export const ERRORS = {
   RISK_FACTORS_INVALID: 'Falta un valor válido para el factor {detail}.',
   RISK_METHOD_BUILTIN: 'Los métodos incluidos no se editan: personalizá una copia.',
   RISK_METHOD_NOT_FOUND: 'No existe ese método de evaluación.',
+  PACK_NOT_FOUND: 'No existe ese paquete de la industria.',
+  HAZARD_CODE_DUPLICATE: 'Ya existe un peligro con ese código.',
+  HAZARD_CATEGORY_INVALID: 'La categoría indicada no existe.',
   ROLE_NAME_DUPLICATE: 'Ya existe un rol con ese nombre.',
 } as const;
 
