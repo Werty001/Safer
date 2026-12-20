@@ -849,6 +849,59 @@ paths:
       responses:
         '201': { description: Terminated, content: { application/json: { schema: { $ref: '#/components/schemas/Employee' } } } }
         '409': { description: EMPLOYEE_TERMINATED }
+  /v1/companies/{id}/documents:
+    parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+    get:
+      summary: Documents issued by the company
+      operationId: listDocuments
+      tags: [documents]
+      security: [{ session: [documents.view] }]
+      parameters: [{ name: kind, in: query, schema: { type: string } }, { name: subject_type, in: query, schema: { type: string } }, { name: subject_id, in: query, schema: { type: string, format: uuid } }]
+      responses:
+        '200': { description: Documents with status and verification URL }
+  /v1/documents/{id}:
+    parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+    get:
+      summary: The PDF of an issued document
+      operationId: downloadDocument
+      tags: [documents]
+      security: [{ session: [documents.view] }]
+      responses:
+        '200': { description: PDF, content: { application/pdf: { schema: { type: string, format: binary } } } }
+  /v1/documents/{id}/void:
+    parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+    post:
+      summary: Void an issued document (ledger event; the public page shows Anulado)
+      operationId: voidDocument
+      tags: [documents]
+      security: [{ session: [documents.issue] }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [reason], properties: { reason: { type: string } } } } } }
+      responses:
+        '200': { description: Voided }
+        '409': { description: DOCUMENT_ALREADY_VOID }
+  /v1/verify/{code}:
+    parameters: [{ name: code, in: path, required: true, schema: { type: string } }]
+    get:
+      summary: Public page data for a document code (no session; 30 requests a minute per address)
+      description: Shows kind, company name, masked subject, issue date, version and status. Never e-mail, phone, full DNI or address.
+      operationId: verifyDocument
+      tags: [documents]
+      security: []
+      responses:
+        '200': { description: Verification }
+        '404': { description: Unknown code }
+        '429': { description: Too many requests }
+  /v1/verify/{code}/check:
+    parameters: [{ name: code, in: path, required: true, schema: { type: string } }]
+    post:
+      summary: Compare an uploaded PDF with the issued one by SHA-256 (no session)
+      operationId: checkDocument
+      tags: [documents]
+      security: []
+      requestBody: { required: true, content: { multipart/form-data: { schema: { type: object, required: [file], properties: { file: { type: string, format: binary } } } } } }
+      responses:
+        '200': { description: match true or false, with the verification data }
+        '429': { description: Too many requests }
   /v1/signatures:
     get:
       summary: Signatures of one subject

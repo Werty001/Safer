@@ -266,6 +266,16 @@ erDiagram
 
 Assignments and workplaces are never deleted; each change is a ledger event of the entity `employee_assignment`. All three tables are under row-level security.
 
+## Documents (SF-016)
+
+```mermaid
+erDiagram
+    documents }o--|| evidence_files : "stored PDF"
+    documents ||--o| documents : "supersedes_id"
+    companies ||--o{ documents : issues
+```
+
+`documents` is under row-level security. A document is one PDF of one subject and kind at a version; issuing again adds version N+1 with `supersedes_id`. Only `voided_at`, `voided_by` and `void_reason` ever change. Creating and voiding are ledger events of the entity `document`. The public verification endpoints read it with the owner connection and return only the masked `public_subject`.
 ## Signatures (SF-017)
 
 ```mermaid
