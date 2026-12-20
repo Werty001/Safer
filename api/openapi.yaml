@@ -557,6 +557,59 @@ paths:
       responses:
         '201': { description: Created }
         '403': { description: FORBIDDEN or TWO_FACTOR_SETUP_REQUIRED }
+  /v1/risk-methods:
+    get:
+      summary: Risk assessment methods available to the company (built-in and its own), with the current one flagged
+      operationId: listRiskMethods
+      tags: [risk-methods]
+      security: [{ session: [risks.view] }]
+      responses:
+        '200': { description: Methods with the latest version of each definition, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/RiskMethod' } } } } }
+  /v1/companies/{id}/risk-methods:
+    parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+    post:
+      summary: Create a custom method, from scratch or copied from another
+      operationId: createRiskMethod
+      tags: [risk-methods]
+      security: [{ session: [risks.manage] }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [name_es], properties: { name_es: { type: string }, copy_from: { type: string, format: uuid }, definition: { type: object } } } } } }
+      responses:
+        '201': { description: Created }
+        '400': { description: RISK_METHOD_INVALID or RISK_LEVELS_INVALID }
+  /v1/risk-methods/{id}:
+    parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+    patch:
+      summary: Edit a custom method; this adds a new version and keeps the old ones
+      operationId: updateRiskMethod
+      tags: [risk-methods]
+      security: [{ session: [risks.manage] }]
+      responses:
+        '200': { description: The new version }
+        '400': { description: RISK_LEVELS_INVALID }
+        '409': { description: RISK_METHOD_BUILTIN }
+  /v1/companies/{id}/risk-method:
+    parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+    put:
+      summary: Choose the method the company scores with
+      description: Existing assessments keep the method and version they were scored with.
+      operationId: setCompanyRiskMethod
+      tags: [risk-methods]
+      security: [{ session: [risks.manage] }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [risk_method_id], properties: { risk_method_id: { type: string, format: uuid } } } } } }
+      responses:
+        '200': { description: Chosen }
+        '404': { description: RISK_METHOD_NOT_FOUND }
+  /v1/risk-methods/{id}/score:
+    parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+    post:
+      summary: Score a choice of factor values (the server is the only source of scores)
+      operationId: scoreRisk
+      tags: [risk-methods]
+      security: [{ session: [risks.view] }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [factors], properties: { factors: { type: object, additionalProperties: { type: number } }, version: { type: integer } } } } } }
+      responses:
+        '201': { description: Score and level }
+        '400': { description: RISK_FACTORS_INVALID }
   /v1/library/industries:
     get:
       summary: Industries that have a pack
@@ -1160,6 +1213,7 @@ components:
         role_id: { type: string }
         national_id: { type: string }
         phone: { type: string }
+    RiskMethod:
     Industry:
       type: object
       properties:
@@ -1179,6 +1233,13 @@ components:
       properties:
         id: { type: string, format: uuid }
         code: { type: string }
+        name_es: { type: string }
+        built_in: { type: boolean }
+        current: { type: boolean }
+        version: { type: integer }
+        definition:
+          type: object
+          description: factors (key, label, allowed values), formula product, and levels (min inclusive, max exclusive, last open)
         category_code: { type: string }
         name_es: { type: string }
         description_es: { type: string }
