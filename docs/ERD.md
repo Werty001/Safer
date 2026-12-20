@@ -210,6 +210,23 @@ erDiagram
 ```
 
 Built-in methods (`company_id` null) are loaded by the API at start; a company's custom methods carry its `company_id`. A definition (factors, product formula, contiguous levels with an inclusive minimum and exclusive maximum) lives in `risk_method_versions` and is never changed: an edit adds a version. Assessments (SF-011) store the method id and version they used, so switching or editing a method never rescores them.
+## Risk map (SF-011)
+
+```mermaid
+erDiagram
+    risk_profiles ||--o{ risk_assessments : "scope_type risk_profile"
+    sites ||--o{ risk_assessments : "scope_type site"
+    areas ||--o{ risk_assessments : "scope_type area"
+    field_works ||--o{ risk_assessments : "scope_type field_work"
+    hazards ||--o{ risk_assessments : assessed
+    risk_methods ||--o{ risk_assessments : "method and version used"
+    risk_assessments ||--o{ risk_assessments : "supersedes_id"
+    risk_assessments ||--o{ controls : has
+    risk_profiles ||--o{ employee_risk_profiles : held
+```
+
+`scope_id` points at the table named by `scope_type`; the API checks it belongs to the company. Scores, levels and the method version are written by the API and never change. An approved assessment is never edited: a change creates a draft with `supersedes_id` and `version + 1`, and approving it marks the old one `superseded`. Approval writes a `risk_assessment` ledger event. Controls on an approved assessment can only change their follow-up (status, owner, due date). `ppe_item_type_id` and `course_id` get their foreign keys with SF-014 and SF-013.
+
 ## Hazard library and risk profiles (SF-009)
 
 ```mermaid

@@ -20,6 +20,8 @@ export class LibraryService implements OnApplicationBootstrap {
   async seed() {
     const pack = GAS_DISTRIBUTION;
     await this.db.transaction(async (tx) => {
+      // Several API processes can start together: one loads the packs, the others wait for it.
+      await tx.query('SELECT pg_advisory_xact_lock(72011001)');
       await tx.query('INSERT INTO industries (code, name_es, draft) VALUES ($1, $2, true) ON CONFLICT (code) DO NOTHING', [pack.industry.code, pack.industry.name]);
       const ids = new Map<string, string>();
       for (const h of pack.hazards) {
