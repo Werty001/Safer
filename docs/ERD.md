@@ -265,3 +265,15 @@ erDiagram
 ```
 
 Assignments and workplaces are never deleted; each change is a ledger event of the entity `employee_assignment`. All three tables are under row-level security.
+
+## Signatures (SF-017)
+
+```mermaid
+erDiagram
+    signatures }o--o| employees : "signer_employee_id"
+    signatures }o--o| users : "signer_user_id"
+    signatures }o--o| evidence_files : "image of the stroke"
+```
+
+`signatures` is append-only (a trigger refuses update and delete) and under row-level security. It stores `signed_payload_sha256`, the hash of the exact record that was shown and signed: `POST /v1/signatures/:id/verify` compares it with the record as it is now. Each signature is a ledger event of the entity `signature`. `users.professional_registration` holds the matrícula printed next to an HSE professional's signature.
+

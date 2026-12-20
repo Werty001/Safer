@@ -450,5 +450,16 @@
       "administrative": "Administrativo",
       "ppe": "EPP"
     }
+  },
+  "signature": {
+    "area": "Zona para firmar",
+    "tooShort": "La firma es muy corta. Seguí firmando.",
+    "sign": "Firmar",
+    "clear": "Borrar",
+    "registration": "Matrícula profesional",
+    "registrationHelp": "Si sos profesional de higiene y seguridad, se imprime junto a tu firma en los documentos.",
+    "saveRegistration": "Guardar matrícula",
+    "registrationSaved": "Matrícula guardada.",
+    "mismatch": "Firma no corresponde a esta versión"
   }
 }
