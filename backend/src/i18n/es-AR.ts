@@ -71,6 +71,9 @@ export const ERRORS = {
   DOCUMENT_KIND_UNKNOWN: 'Ese tipo de documento no existe.',
   DOCUMENT_ALREADY_VOID: 'El documento ya está anulado.',
   DOCUMENT_CODE_FAILED: 'No se pudo generar el código de verificación. Probá de nuevo.',
+  PACK_NOT_FOUND: 'No existe ese paquete de la industria.',
+  HAZARD_CODE_DUPLICATE: 'Ya existe un peligro con ese código.',
+  HAZARD_CATEGORY_INVALID: 'La categoría indicada no existe.',
   ROLE_NAME_DUPLICATE: 'Ya existe un rol con ese nombre.',
 } as const;
 
