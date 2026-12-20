@@ -156,7 +156,8 @@
     "navOwnEmployees": "Mis trabajadores",
     "navHazards": "Peligros",
     "navLibrary": "Biblioteca",
-    "navRiskMap": "Mapa de riesgos"
+    "navRiskMap": "Mapa de riesgos",
+    "navRiskProfiles": "Perfiles de riesgo"
   },
   "security": {
     "title": "Seguridad",
@@ -523,5 +524,23 @@
       "administrative": "Administrativo",
       "ppe": "EPP"
     }
+  },
+  "riskProfiles": {
+    "title": "Perfiles de riesgo",
+    "description": "Cada puesto o rol con los peligros a los que se expone. Un trabajador puede tener varios perfiles.",
+    "newName": "Nuevo perfil",
+    "newHelp": "Por ejemplo: Soldador de redes.",
+    "create": "Crear perfil",
+    "created": "Perfil creado.",
+    "empty": "Todavía no hay perfiles. Creá uno o cargá el paquete de tu industria desde Peligros.",
+    "hazardsCount": "{n, plural, one {# peligro} other {# peligros}}",
+    "openMap": "Ver en el mapa de riesgos",
+    "hazards": "Peligros del perfil",
+    "noHazards": "Todavía no tiene peligros.",
+    "addHazard": "Agregar un peligro…",
+    "add": "Agregar",
+    "holders": "{n, plural, one {# trabajador con este perfil} other {# trabajadores con este perfil}}",
+    "noHolders": "Nadie tiene este perfil hoy.",
+    "derived": "Sus controles aprobados piden {ppe, plural, one {# tipo de EPP} other {# tipos de EPP}} y {courses, plural, one {# curso} other {# cursos}}."
   }
 }

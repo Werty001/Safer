@@ -74,6 +74,11 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
         )}
         {can('risks.view') && (
           <Link asChild>
+            <NextLink href="/perfiles-de-riesgo">{t('navRiskProfiles')}</NextLink>
+          </Link>
+        )}
+        {can('risks.view') && (
+          <Link asChild>
             <NextLink href="/metodo-de-riesgo">{t('navRiskMethod')}</NextLink>
           </Link>
         )}
