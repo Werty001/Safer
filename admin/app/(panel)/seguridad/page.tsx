@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import Field from '@/components/Field';
 import PageHeader from '@/components/PageHeader';
+import ProfessionalRegistration from '@/components/ProfessionalRegistration';
 import { useSession } from '@/components/SessionProvider';
 import { authApi } from '@/lib/auth';
 
@@ -143,6 +144,7 @@ export default function SecurityPage() {
             </Button>
           </Stack>
         )}
+        <ProfessionalRegistration />
       </Stack>
     </>
   );

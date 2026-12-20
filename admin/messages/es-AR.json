@@ -463,5 +463,16 @@
     "compareFile": "Archivo PDF a comparar",
     "match": "El archivo coincide con el documento emitido por Safer.",
     "noMatch": "El archivo NO coincide: fue modificado o es otro documento."
+  },
+  "signature": {
+    "area": "Zona para firmar",
+    "tooShort": "La firma es muy corta. Seguí firmando.",
+    "sign": "Firmar",
+    "clear": "Borrar",
+    "registration": "Matrícula profesional",
+    "registrationHelp": "Si sos profesional de higiene y seguridad, se imprime junto a tu firma en los documentos.",
+    "saveRegistration": "Guardar matrícula",
+    "registrationSaved": "Matrícula guardada.",
+    "mismatch": "Firma no corresponde a esta versión"
   }
 }

@@ -267,4 +267,14 @@ erDiagram
 ```
 
 `documents` is under row-level security. A document is one PDF of one subject and kind at a version; issuing again adds version N+1 with `supersedes_id`. Only `voided_at`, `voided_by` and `void_reason` ever change. Creating and voiding are ledger events of the entity `document`. The public verification endpoints read it with the owner connection and return only the masked `public_subject`.
+## Signatures (SF-017)
+
+```mermaid
+erDiagram
+    signatures }o--o| employees : "signer_employee_id"
+    signatures }o--o| users : "signer_user_id"
+    signatures }o--o| evidence_files : "image of the stroke"
+```
+
+`signatures` is append-only (a trigger refuses update and delete) and under row-level security. It stores `signed_payload_sha256`, the hash of the exact record that was shown and signed: `POST /v1/signatures/:id/verify` compares it with the record as it is now. Each signature is a ledger event of the entity `signature`. `users.professional_registration` holds the matrícula printed next to an HSE professional's signature.
 
