@@ -74,6 +74,9 @@ export const ERRORS = {
   SIGNATURE_DATE_INVALID: 'La fecha de la firma no es válida.',
   SIGNER_REQUIRED: 'Indicá quién firma.',
   SIGNER_NOT_FOUND: 'No encontramos a la persona que firma.',
+  PACK_NOT_FOUND: 'No existe ese paquete de la industria.',
+  HAZARD_CODE_DUPLICATE: 'Ya existe un peligro con ese código.',
+  HAZARD_CATEGORY_INVALID: 'La categoría indicada no existe.',
   ROLE_NAME_DUPLICATE: 'Ya existe un rol con ese nombre.',
 } as const;
 
