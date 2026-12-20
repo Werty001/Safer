@@ -41,12 +41,13 @@ export class LibraryService implements OnApplicationBootstrap {
         }
       }
       for (const r of pack.roles) {
+        // Never update an existing role: that would take a row lock that waits for (and can deadlock with) companies applying the pack.
         const role = await tx.query(
           `INSERT INTO industry_pack_roles (industry_code, code, name_es, description_es) VALUES ($1, $2, $3, $4)
-           ON CONFLICT (industry_code, code) DO UPDATE SET code = EXCLUDED.code RETURNING id, (xmax = 0) AS created`,
+           ON CONFLICT (industry_code, code) DO NOTHING RETURNING id`,
           [pack.industry.code, r.code, r.name, r.description],
         );
-        if (!role.rows[0].created) continue;
+        if (!role.rows[0]) continue;
         for (const link of r.hazards) {
           await tx.query('INSERT INTO industry_pack_role_hazards (pack_role_id, hazard_id, default_probability, default_severity) VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING', [role.rows[0].id, ids.get(link.code), link.p, link.s]);
         }
