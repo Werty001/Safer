@@ -610,6 +610,134 @@ paths:
       responses:
         '201': { description: Score and level }
         '400': { description: RISK_FACTORS_INVALID }
+  /v1/companies/{id}/risk-profiles:
+    parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+    post:
+      summary: Create a risk profile (role)
+      operationId: createRiskProfile
+      tags: [risk-map]
+      security: [{ session: [risks.manage] }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [code, name_es], properties: { code: { type: string }, name_es: { type: string }, description_es: { type: string } } } } } }
+      responses:
+        '201': { description: Created }
+        '409': { description: RISK_PROFILE_CODE_TAKEN }
+  /v1/risk-profiles/{id}:
+    parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+    get:
+      summary: A risk profile with its hazards, current holders and the PPE types and courses its approved controls ask for
+      operationId: getRiskProfile
+      tags: [risk-map]
+      security: [{ session: [risks.view] }]
+      responses:
+        '200': { description: OK }
+    patch:
+      summary: Rename, describe, archive or restore a risk profile
+      operationId: updateRiskProfile
+      tags: [risk-map]
+      security: [{ session: [risks.manage] }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, properties: { name_es: { type: string }, description_es: { type: string }, archived: { type: boolean } } } } } }
+      responses:
+        '200': { description: OK }
+  /v1/risk-profiles/{id}/hazards:
+    parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+    post:
+      summary: Add a hazard to a profile, or change its default probability and severity
+      operationId: addRiskProfileHazard
+      tags: [risk-map]
+      security: [{ session: [risks.manage] }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [hazard_id], properties: { hazard_id: { type: string, format: uuid }, default_probability: { type: integer }, default_severity: { type: integer } } } } } }
+      responses:
+        '201': { description: Added }
+        '404': { description: RISK_HAZARD_NOT_FOUND }
+  /v1/companies/{id}/risk-assessments:
+    parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+    get:
+      summary: Assessments, filtered by scope, level (residual when set, else inherent), status and hazard; superseded versions only when asked
+      operationId: listRiskAssessments
+      tags: [risk-map]
+      security: [{ session: [risks.view] }]
+      parameters: [{ name: scope_type, in: query, schema: { type: string, enum: [risk_profile, site, area, field_work] } }, { name: scope_id, in: query, schema: { type: string, format: uuid } }, { name: level, in: query, schema: { type: string } }, { name: status, in: query, schema: { type: string, enum: [draft, approved, superseded] } }, { name: hazard_id, in: query, schema: { type: string, format: uuid } }]
+      responses:
+        '200': { description: OK }
+    post:
+      summary: Create a draft assessment; the server scores it from the company method and ignores any score the client sends
+      operationId: createRiskAssessment
+      tags: [risk-map]
+      security: [{ session: [risks.manage] }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [scope_type, scope_id, hazard_id, factors], properties: { scope_type: { type: string, enum: [risk_profile, site, area, field_work] }, scope_id: { type: string, format: uuid }, hazard_id: { type: string, format: uuid }, activity_es: { type: string }, factors: { type: object }, residual_factors: { type: object }, review_due: { type: string, format: date } } } } } }
+      responses:
+        '201': { description: Created }
+        '400': { description: RISK_FACTORS_INVALID }
+        '404': { description: RISK_SCOPE_NOT_FOUND or RISK_HAZARD_NOT_FOUND }
+  /v1/risk-assessments/{id}:
+    parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+    get:
+      summary: An assessment with its controls
+      operationId: getRiskAssessment
+      tags: [risk-map]
+      security: [{ session: [risks.view] }]
+      responses:
+        '200': { description: OK }
+    patch:
+      summary: Edit a draft in place; editing an approved assessment creates a new draft version that supersedes it when approved
+      operationId: updateRiskAssessment
+      tags: [risk-map]
+      security: [{ session: [risks.manage] }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, properties: { activity_es: { type: string }, factors: { type: object }, residual_factors: { type: object }, review_due: { type: string, format: date } } } } } }
+      responses:
+        '200': { description: The draft that was edited or the new version }
+        '409': { description: RISK_ASSESSMENT_SUPERSEDED or RISK_ASSESSMENT_DRAFT_EXISTS }
+  /v1/risk-assessments/{id}/approve:
+    parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+    post:
+      summary: Approve a draft (ledger event); a version it replaces becomes superseded
+      operationId: approveRiskAssessment
+      tags: [risk-map]
+      security: [{ session: [risks.manage] }]
+      responses:
+        '201': { description: Approved }
+        '409': { description: RISK_ASSESSMENT_NOT_DRAFT }
+  /v1/risk-assessments/{id}/controls:
+    parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+    post:
+      summary: Add a control to a draft assessment
+      operationId: addRiskControl
+      tags: [risk-map]
+      security: [{ session: [risks.manage] }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [hierarchy, description_es], properties: { hierarchy: { type: string, enum: [elimination, substitution, engineering, administrative, ppe] }, description_es: { type: string }, ppe_item_type_id: { type: string, format: uuid }, course_id: { type: string, format: uuid }, requires_permit_type: { type: string }, verification_es: { type: string }, status: { type: string, enum: [planned, in_place] }, owner_user_id: { type: string, format: uuid }, due_date: { type: string, format: date } } } } } }
+      responses:
+        '201': { description: Created }
+        '409': { description: RISK_ASSESSMENT_APPROVED }
+  /v1/controls/{id}:
+    parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+    patch:
+      summary: Edit a control; on an approved assessment only status, owner, due date and verification can change
+      operationId: updateRiskControl
+      tags: [risk-map]
+      security: [{ session: [risks.manage] }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, properties: { hierarchy: { type: string }, description_es: { type: string }, status: { type: string, enum: [planned, in_place] }, owner_user_id: { type: string, format: uuid }, due_date: { type: string, format: date }, verification_es: { type: string } } } } } }
+      responses:
+        '200': { description: Updated }
+        '409': { description: RISK_ASSESSMENT_APPROVED }
+  /v1/companies/{id}/risk-map:
+    parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+    get:
+      summary: Assessments of one place or profile (a site includes its areas) with level counts and matrix cells
+      operationId: getRiskMap
+      tags: [risk-map]
+      security: [{ session: [risks.view] }]
+      parameters: [{ name: scope_type, in: query, schema: { type: string, enum: [risk_profile, site, area, field_work] } }, { name: scope_id, in: query, schema: { type: string, format: uuid } }]
+      responses:
+        '200': { description: OK }
+  /v1/companies/{id}/risk-map/places:
+    parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+    get:
+      summary: Sites and field works with their worst residual level, to colour the map
+      operationId: getRiskMapPlaces
+      tags: [risk-map]
+      security: [{ session: [risks.view] }]
+      responses:
+        '200': { description: OK }
   /v1/library/industries:
     get:
       summary: Industries that have a pack

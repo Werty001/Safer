@@ -31,6 +31,7 @@ export class RiskMethodsService implements OnApplicationBootstrap {
   /** Loads the built-in methods when they are missing. */
   async onApplicationBootstrap() {
     await this.db.transaction(async (tx) => {
+      await tx.query('SELECT pg_advisory_xact_lock(72011002)');
       for (const m of BUILT_IN_METHODS) {
         const ins = await tx.query('INSERT INTO risk_methods (code, name_es) VALUES ($1, $2) ON CONFLICT (code) WHERE company_id IS NULL DO NOTHING RETURNING id', [m.code, m.name_es]);
         if (ins.rows[0]) await tx.query('INSERT INTO risk_method_versions (method_id, version, definition) VALUES ($1, 1, $2)', [ins.rows[0].id, JSON.stringify(m.definition)]);
