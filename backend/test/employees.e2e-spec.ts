@@ -32,8 +32,8 @@ describe('employees (e2e)', () => {
   let contractorB: string;
   let tokenA: string;
   const run = Date.now().toString(36);
-  const profileA = '11111111-1111-4111-8111-111111111111';
-  const profileB = '22222222-2222-4222-8222-222222222222';
+  let profileA: string;
+  let profileB: string;
   const http = () => request(app.getHttpServer());
   const host = (token: string) => ({ Authorization: `Bearer ${token}`, 'X-Tenant-Id': tenant, 'X-Company-Id': company });
   const person = (extra: object = {}) => ({ first_name: 'Ana', last_name: 'Pérez', cuil: nextCuil(), ...extra });
@@ -51,6 +51,8 @@ describe('employees (e2e)', () => {
     company = (await admin.query("INSERT INTO companies (tenant_id, legal_name, tax_id) VALUES ($1, 'Emp Host SA', '30-60000001-1') RETURNING id", [tenant])).rows[0].id;
     otherCompany = (await admin.query("INSERT INTO companies (tenant_id, legal_name, tax_id) VALUES ($1, 'Emp Else SA', '30-60000002-2') RETURNING id", [otherTenant])).rows[0].id;
     site = (await admin.query("INSERT INTO sites (company_id, name) VALUES ($1, 'Planta') RETURNING id", [company])).rows[0].id;
+    profileA = (await admin.query("INSERT INTO risk_profiles (company_id, code, name_es) VALUES ($1, 'perfil_a', 'Perfil A') RETURNING id", [company])).rows[0].id;
+    profileB = (await admin.query("INSERT INTO risk_profiles (company_id, code, name_es) VALUES ($1, 'perfil_b', 'Perfil B') RETURNING id", [company])).rows[0].id;
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
     app = moduleRef.createNestApplication();
     await app.init();
